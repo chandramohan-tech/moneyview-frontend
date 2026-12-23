@@ -1,0 +1,3439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CredNexa — Borrower Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f4ff;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --border-lavender: #e0e0f8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --lavender: #ccccff;
+      --lavender-soft: #eeeeff;
+      --primary: #5b5bd6;
+      --primary-hover: #4747c2;
+      --primary-dark: #1d1d5e;
+      --success-bg: #dcfce7;
+      --success-text: #16a34a;
+      --warning-bg: #fef9c3;
+      --warning-text: #ca8a04;
+      --danger-bg: #fee2e2;
+      --danger-text: #dc2626;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(91, 91, 214, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.22s ease;
+    }
+
+    .sidebar-brand {
+      height: 64px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--lavender);
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 11px;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--lavender-soft);
+      color: var(--primary-dark);
+    }
+
+    .nav-btn.active {
+      background: var(--lavender);
+      color: var(--primary-dark);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(91, 91, 214, 0.12);
+    }
+
+    .nav-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .logout-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 11px;
+      color: var(--danger-text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .logout-nav-btn:hover {
+      background: #fef2f2;
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      flex: 1;
+      margin-left: 260px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 64px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 7px 9px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .breadcrumb .root {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .breadcrumb .sep {
+      color: #cbd5e1;
+    }
+
+    .breadcrumb .current {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #475569;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background: var(--lavender-soft);
+      color: var(--primary);
+    }
+
+    .bell-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ef4444;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 5px 10px 5px 6px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--lavender);
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .user-meta {
+      text-align: left;
+      line-height: 1.15;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .user-email {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 230px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      display: none;
+      z-index: 50;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-head {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .dropdown-item:hover {
+      background: var(--lavender-soft);
+    }
+
+    .dropdown-item.danger {
+      color: var(--danger-text);
+    }
+
+    .dropdown-item.danger:hover {
+      background: #fef2f2;
+    }
+
+    /* Page Content */
+    .content {
+      padding: 24px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .page-sub {
+      margin-top: 3px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(91, 91, 214, 0.22);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: var(--lavender-soft);
+      border-color: var(--lavender);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.lav {
+      background: var(--lavender-soft);
+      color: var(--primary);
+    }
+
+    .kpi-icon.green {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      margin-top: 3px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    /* Main Grid Sections */
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .col-8 {
+      grid-column: span 8;
+    }
+
+    .col-7 {
+      grid-column: span 7;
+    }
+
+    .col-6 {
+      grid-column: span 6;
+    }
+
+    .col-5 {
+      grid-column: span 5;
+    }
+
+    .prof-row {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    .prof-row label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .prof-row input, .prof-row select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .prof-row input:not([readonly]), .prof-row select:not([disabled]) {
+      background: #ffffff;
+    }
+
+    .cn-switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .cn-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .cn-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .cn-slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .cn-switch input:checked + .cn-slider {
+      background: var(--primary);
+    }
+    .cn-switch input:checked + .cn-slider:before {
+      transform: translateX(18px);
+    }
+
+    .col-4 {
+      grid-column: span 4;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-amber {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .badge-lav {
+      background: var(--lavender-soft);
+      color: var(--primary);
+    }
+
+    /* Active Loan Card */
+    .loan-summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .loan-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .loan-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--lavender-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .loan-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(90px, auto));
+      gap: 24px;
+    }
+
+    .spec-label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .spec-val {
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .progress-meta {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      height: 14px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      transition: width 0.35s ease;
+    }
+
+    /* Upcoming Payment */
+    .upcoming-box {
+      background: #f0fdf4;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .upcoming-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .upcoming-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #dcfce7;
+      color: var(--success-text);
+      display: grid;
+      place-items: center;
+    }
+
+    .upcoming-amount {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .upcoming-due {
+      text-align: right;
+    }
+
+    /* Bar Chart */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .bar-chart {
+      height: 225px;
+      display: grid;
+      grid-template-columns: 44px repeat(12, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+      padding-top: 12px;
+      position: relative;
+    }
+
+    .y-axis {
+      height: 195px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+      padding-right: 6px;
+      padding-bottom: 22px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      height: 195px;
+      justify-content: flex-end;
+    }
+
+    .bar-pill {
+      width: 100%;
+      max-width: 28px;
+      border-radius: 6px 6px 2px 2px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+
+    .bar-pill:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .bar-pill.paid {
+      background: var(--primary);
+    }
+
+    .bar-pill.upcoming {
+      background: var(--lavender);
+    }
+
+    .bar-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Mini Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .cal-day.due {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .cal-note {
+      margin-top: 14px;
+      background: #f0fdf4;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Help Card */
+    .help-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .help-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .help-item:hover {
+      background: var(--lavender-soft);
+    }
+
+    .help-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .help-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--lavender-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Secondary Views & Forms */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: span 2;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(91, 91, 214, 0.14);
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 35;
+    }
+
+    .step-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .step-list {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 640px;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .step-pill.active {
+      background: var(--lavender);
+      color: var(--primary-dark);
+    }
+
+    .step-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .step-pill.active .step-num {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .apply-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .apply-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .emi-estimate-box {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border-lavender);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .emi-estimate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 8px;
+      align-items: center;
+    }
+
+    .doc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+    }
+
+    .doc-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .doc-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .doc-upload-btn.uploaded {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: #bbf7d0;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .apply-grid {
+        grid-template-columns: 1fr;
+      }
+      .col-8,
+      .col-7,
+      .col-6,
+      .col-5,
+      .col-4 {
+        grid-column: span 12;
+      }
+      .prof-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-overlay.open {
+        display: block;
+      }
+      .main-wrap {
+        margin-left: 0;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .field.full {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">C</div>
+      <span class="brand-name">CredNexa</span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Borrower navigation">
+      <div class="nav-group">
+        <button class="nav-btn active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="nav-btn" data-view="apply">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+          Apply New Loan
+        </button>
+        <button class="nav-btn" data-view="loans">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          My Loans
+        </button>
+        <button class="nav-btn" data-view="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Application Status
+        </button>
+        <button class="nav-btn" data-view="emi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg>
+          EMI Calculator
+        </button>
+        <button class="nav-btn" data-view="calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Repayment Calendar
+        </button>
+        <button class="nav-btn" data-view="pay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Make Payment
+        </button>
+        <button class="nav-btn" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          Payment History
+        </button>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <div class="nav-group">
+        <button class="nav-btn" data-view="documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Receipts &amp; Documents
+        </button>
+        <button class="nav-btn" data-view="repayment-change">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          Request Repayment Change
+        </button>
+        <button class="nav-btn" data-view="complaint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Raise Complaint
+        </button>
+        <button class="nav-btn" data-view="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          AI Voice Assistant
+        </button>
+        <button class="nav-btn" data-view="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Profile &amp; Settings
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-nav-btn" id="sidebarLogoutBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Log Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span class="root">Borrower</span>
+          <span class="sep">/</span>
+          <span class="current" id="breadcrumbTitle">Overview</span>
+        </div>
+      </div>
+
+      <div class="topbar-right" style="position:relative">
+        <button class="icon-btn" id="bellBtn" title="Notifications" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-dot"></span>
+        </button>
+        <div class="dropdown-menu" id="notificationsPanel" style="right:180px;width:310px;padding:10px">
+          <div style="font-weight:700;font-size:13px;padding:4px 6px 8px;border-bottom:1px solid #eef0f8">Notifications</div>
+          <div id="notificationsList" style="max-height:260px;overflow:auto;padding-top:6px"></div>
+        </div>
+
+        <div class="user-pill" id="userMenuBtn" role="button" tabindex="0" aria-haspopup="true">
+          <div class="user-avatar" id="userAvatar">B</div>
+          <div class="user-meta">
+            <div class="user-name" id="topUserName">Borrower</div>
+            <div class="user-email" id="topUserEmail">borrower@crednexa.com</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#64748b"><polyline points="6 9 12 15 18 9"/></svg>
+
+          <div class="dropdown-menu" id="userDropdown">
+            <div class="dropdown-head">
+              <div class="user-name" id="dropUserName">Borrower</div>
+              <div class="user-email" id="dropUserEmail">borrower@crednexa.com</div>
+            </div>
+            <button class="dropdown-item" data-view-jump="profile">Profile &amp; Settings</button>
+            <button class="dropdown-item" data-view-jump="documents">Receipts &amp; Documents</button>
+            <button class="dropdown-item danger" id="topLogoutBtn">Log Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- OVERVIEW -->
+      <section class="view-section active" id="view-overview">
+        <div id="kycCompleteBanner" style="display:none;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <span>Complete your KYC to unlock disbursement.</span>
+          <button type="button" class="link-btn" onclick="switchView('profile')">Complete KYC →</button>
+        </div>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="greetingHeading">Good morning</h1>
+            <p class="page-sub">Here's your loan overview.</p>
+          </div>
+          <button class="btn-primary" data-view-jump="apply">+ Apply for a Loan</button>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="card kpi-card" style="cursor:pointer" data-view-jump="loans" title="Open My Loans">
+            <div class="kpi-icon lav">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h6M11 12l4 5"/></svg>
+            </div>
+            <div>
+              <div class="kpi-label">Outstanding Principal</div>
+              <div class="kpi-val" id="kpiOutstanding">₹0</div>
+            </div>
+          </div>
+
+          <div class="card kpi-card" style="cursor:pointer" data-view-jump="calendar" title="Open Repayment Calendar">
+            <div class="kpi-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="kpi-label">Next EMI</div>
+              <div class="kpi-val" id="kpiNextEmi">₹0</div>
+            </div>
+          </div>
+
+          <div class="card kpi-card" style="cursor:pointer" data-view-jump="history" title="Open Payment History">
+            <div class="kpi-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="kpi-label">Principal Paid</div>
+              <div class="kpi-val" id="kpiPaid">₹0</div>
+            </div>
+          </div>
+
+          <div class="card kpi-card" style="cursor:pointer" data-view-jump="loans" title="Open My Loans">
+            <div class="kpi-icon lav">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <div class="kpi-label">Active Loans</div>
+              <div class="kpi-val" id="kpiActiveLoans">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State when no active loans -->
+        <div class="card" id="emptyLoanSection" style="display:none;text-align:center;padding:36px 24px;margin-bottom:20px">
+          <div style="width:52px;height:52px;border-radius:16px;background:var(--lavender-soft);color:var(--primary);display:grid;place-items:center;margin:0 auto 12px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/></svg>
+          </div>
+          <h2 style="font-size:18px;font-weight:700;margin-bottom:6px">You have no active loans</h2>
+          <p style="font-size:13.5px;color:var(--muted);max-width:420px;margin:0 auto 16px">Apply for a personal, business, or education loan to view your repayment schedule and upcoming EMIs here.</p>
+          <button class="btn-primary" data-view-jump="apply">+ Apply for a Loan</button>
+        </div>
+
+        <div id="activeLoanSection">
+        <!-- Active Loan + Upcoming Payment -->
+        <div class="grid-12">
+          <div class="card col-8">
+            <div class="card-head">
+              <h2 class="card-title">Active Loan</h2>
+              <span class="badge badge-green" id="activeLoanStatus">Active</span>
+            </div>
+
+            <div class="loan-summary-row">
+              <div class="loan-title-wrap">
+                <div class="loan-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/></svg>
+                </div>
+                <div>
+                  <div style="font-weight:700;font-size:15px" id="activeLoanType">Personal Loan</div>
+                  <div style="font-size:12px;color:#64748b" id="activeLoanId">ID: CN-1024</div>
+                </div>
+              </div>
+
+              <div class="loan-specs">
+                <div>
+                  <div class="spec-label">Original Principal</div>
+                  <div class="spec-val" id="activeLoanPrincipal">₹0</div>
+                </div>
+                <div>
+                  <div class="spec-label">Annual Interest</div>
+                  <div class="spec-val" id="activeLoanRate">12%</div>
+                </div>
+                <div>
+                  <div class="spec-label">Tenure</div>
+                  <div class="spec-val" id="activeLoanTenure">12 months</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="progress-row">
+              <div class="progress-wrap">
+                <div class="progress-meta" id="activeLoanProgressText">0 of 12 installments paid</div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="activeLoanProgressBar" style="width: 33%">33%</div>
+                </div>
+              </div>
+              <button class="btn-primary" id="viewLoanDetailsBtn" onclick="openPrimaryLoanDetails()">View Loan Details →</button>
+            </div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card-head">
+              <h2 class="card-title">Upcoming Payment</h2>
+            </div>
+
+            <div class="upcoming-box">
+              <div class="upcoming-left">
+                <div class="upcoming-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:11.5px;color:#64748b">Amount</div>
+                  <div class="upcoming-amount" id="upcomingAmount">₹0</div>
+                </div>
+              </div>
+              <div class="upcoming-due">
+                <div style="font-size:11.5px;color:#64748b">Due Date</div>
+                <div style="font-size:13.5px;font-weight:700" id="upcomingDate">-</div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <button class="btn-primary" style="width:100%" id="quickPayBtn">Pay EMI</button>
+              <button class="btn-outline" style="width:100%" id="quickRepayChangeBtn">Request Repayment Change</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Repayment Overview + Mini Calendar -->
+        <div class="grid-12">
+          <div class="card col-8">
+            <div class="card-head">
+              <h2 class="card-title">Repayment overview</h2>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background:var(--primary)"></i>Paid Installment</span>
+                <span><i class="legend-dot" style="background:var(--lavender)"></i>Upcoming Installment</span>
+              </div>
+            </div>
+            <div class="bar-chart" id="repaymentChart"></div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card-head">
+              <h2 class="card-title" id="calTitle">Upcoming Due Calendar</h2>
+            </div>
+            <div class="cal-grid" id="miniCalendar"></div>
+            <div class="cal-note" style="cursor:pointer" data-view-jump="calendar" title="Open Repayment Calendar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <div>
+                <div style="color:#64748b">Next EMI due</div>
+                <div style="font-weight:700" id="calDueText">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+        <!-- Recent Transactions + Need Help -->
+        <div class="grid-12">
+          <div class="card col-7">
+            <div class="card-head">
+              <h2 class="card-title">Recent Transactions</h2>
+              <button class="link-btn" data-view-jump="history">View all</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Receipt ID</th>
+                    <th>Date</th>
+                    <th>Loan ID</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recentPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card col-5">
+            <div class="card-head">
+              <h2 class="card-title">Need help?</h2>
+            </div>
+            <div class="help-stack">
+              <button class="help-item" data-view-jump="assistant">
+                <div class="help-item-left">
+                  <div class="help-ico">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:13.5px;font-weight:700">AI Voice Assistant</div>
+                    <div style="font-size:12px;color:#64748b">Ask about your EMI, due dates, or loan status</div>
+                  </div>
+                </div>
+                <span style="color:#64748b">→</span>
+              </button>
+
+              <button class="help-item" data-view-jump="complaint">
+                <div class="help-item-left">
+                  <div class="help-ico">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:13.5px;font-weight:700">Raise a complaint</div>
+                    <div style="font-size:12px;color:#64748b">Report a billing issue or request support</div>
+                  </div>
+                </div>
+                <span style="color:#64748b">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPLY NEW LOAN -->
+      <section class="view-section" id="view-apply">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Apply for a Loan</h1>
+            <p class="page-sub">Complete your details and submit your application for review.</p>
+          </div>
+          <button class="btn-outline" data-view-jump="overview">← Back to Overview</button>
+        </div>
+
+        <div id="deactivatedHoldBanner" style="display:none;background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;font-weight:600">
+          Your account is on hold. Please contact support.
+        </div>
+
+        <form id="applyLoanForm">
+          <!-- 5-Step Progress Bar -->
+          <div class="step-bar">
+            <div class="step-list" id="applyStepList">
+              <button type="button" class="step-pill active" data-step="1"><span class="step-num">1</span>Personal Details</button>
+              <button type="button" class="step-pill" data-step="2"><span class="step-num">2</span>Loan Details</button>
+              <button type="button" class="step-pill" data-step="3"><span class="step-num">3</span>Income Details</button>
+              <button type="button" class="step-pill" data-step="4"><span class="step-num">4</span>Documents &amp; Bank</button>
+              <button type="button" class="step-pill" data-step="5"><span class="step-num">5</span>Review &amp; Submit</button>
+            </div>
+          </div>
+
+          <div class="apply-grid">
+            <!-- Left Column -->
+            <div class="apply-col">
+              <div class="card">
+                <div class="section-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b5bd6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Personal Information
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="appFullName">Full Name *</label>
+                    <input id="appFullName" type="text" required />
+                  </div>
+                  <div class="field">
+                    <label for="appDob">Date of Birth *</label>
+                    <input id="appDob" type="text" value="15 Aug 1995" required />
+                  </div>
+                  <div class="field">
+                    <label for="appMobile">Mobile Number *</label>
+                    <input id="appMobile" type="text" value="+91 9876543210" required />
+                  </div>
+                  <div class="field">
+                    <label for="appEmail">Email Address *</label>
+                    <input id="appEmail" type="email" required />
+                  </div>
+                  <div class="field full">
+                    <label for="appAddress">Residential Address *</label>
+                    <textarea id="appAddress" rows="2" required>Flat 302, Sunshine Apartments, MG Road</textarea>
+                  </div>
+                  <div class="field full" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+                    <div class="field">
+                      <label for="appCity">City *</label>
+                      <input id="appCity" type="text" value="Bengaluru" required />
+                    </div>
+                    <div class="field">
+                      <label for="appState">State *</label>
+                      <input id="appState" type="text" value="Karnataka" required />
+                    </div>
+                    <div class="field">
+                      <label for="appPin">PIN Code *</label>
+                      <input id="appPin" type="text" value="560001" required />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b5bd6" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+                  Employment &amp; Income
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="appEmpType">Employment Type *</label>
+                    <select id="appEmpType">
+                      <option>Salaried</option>
+                      <option>Self-Employed</option>
+                      <option>Business Owner</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="appEmployer">Employer / Business Name *</label>
+                    <input id="appEmployer" type="text" value="ABC Technologies Pvt. Ltd." required />
+                  </div>
+                  <div class="field">
+                    <label for="loanIncomeInput">Monthly Net Income (₹) *</label>
+                    <input id="loanIncomeInput" type="number" min="10000" value="45000" required />
+                  </div>
+                  <div class="field">
+                    <label for="appExistingEmi">Existing Monthly EMI (₹) *</label>
+                    <input id="appExistingEmi" type="number" min="0" value="5000" required />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b5bd6" stroke-width="2"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3l9-5z"/></svg>
+                  Bank Details
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="appHolderName">Account Holder Name *</label>
+                    <input id="appHolderName" type="text" required />
+                  </div>
+                  <div class="field">
+                    <label for="appBankName">Bank Name *</label>
+                    <select id="appBankName">
+                      <option>HDFC Bank</option>
+                      <option>ICICI Bank</option>
+                      <option>SBI</option>
+                      <option>Axis Bank</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="appAccountNo">Account Number *</label>
+                    <input id="appAccountNo" type="text" value="********4321" required />
+                  </div>
+                  <div class="field">
+                    <label for="appIfsc">IFSC Code *</label>
+                    <input id="appIfsc" type="text" value="HDFC0001234" required />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="apply-col">
+              <div class="card">
+                <div class="section-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b5bd6" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/></svg>
+                  Loan Requirements
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="loanTypeInput">Loan Type *</label>
+                    <select id="loanTypeInput">
+                      <option value="Personal Loan">Personal Loan</option>
+                      <option value="Business Loan">Business Loan</option>
+                      <option value="Education Loan">Education Loan</option>
+                      <option value="Vehicle Loan">Vehicle Loan</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="loanAmountInput">Requested Amount (₹) *</label>
+                    <input id="loanAmountInput" type="number" min="10000" max="500000" step="5000" value="50000" required />
+                  </div>
+                  <div class="field">
+                    <label for="loanTenureInput">Preferred Tenure *</label>
+                    <select id="loanTenureInput">
+                      <option value="6">6 months</option>
+                      <option value="12" selected>12 months</option>
+                      <option value="18">18 months</option>
+                      <option value="24">24 months</option>
+                      <option value="36">36 months</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="loanPurposeInput">Loan Purpose *</label>
+                    <select id="loanPurposeInput">
+                      <option>Personal expenses</option>
+                      <option>Medical emergency</option>
+                      <option>Home renovation</option>
+                      <option>Business expansion</option>
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <label for="loanFreqInput">Preferred Repayment Frequency *</label>
+                    <select id="loanFreqInput">
+                      <option>Monthly</option>
+                      <option>Bi-weekly</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="emi-estimate-box">
+                  <div style="font-size:12px;font-weight:700;color:var(--primary)">Illustrative EMI Estimate</div>
+                  <div class="emi-estimate-grid">
+                    <div>
+                      <div style="font-size:11px;color:var(--muted)">Annual Interest</div>
+                      <strong style="font-size:15px">12% (indicative)</strong>
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:var(--muted)">Monthly EMI</div>
+                      <strong style="font-size:15px" id="applyEmiPreview">₹4,442</strong>
+                    </div>
+                    <div style="background:var(--success-bg);padding:6px 10px;border-radius:10px">
+                      <div style="font-size:11px;color:#334155">Total Repayment</div>
+                      <strong style="font-size:15px;color:var(--success-text)" id="applyTotalPreview">₹53,304</strong>
+                    </div>
+                  </div>
+                  <div style="font-size:11px;color:var(--muted)">ⓘ Subject to lender review, not an approved offer.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b5bd6" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Upload Documents
+                </div>
+
+                <div class="doc-row" id="dropZone-PAN" ondragover="handleDocDragOver(event, this)" ondragleave="handleDocDragLeave(this)" ondrop="handleDocDrop(event, 'PAN', this)">
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <span style="font-size:12.5px;font-weight:700">PAN *</span>
+                      <span class="badge badge-green" id="docBadge-PAN" style="display:none">Uploaded</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--muted)" id="docLbl-PAN">Drag and drop file here or click Upload (PDF, JPG, PNG max 2 MB)</div>
+                    <div style="font-size:11px;color:#dc2626;margin-top:3px;display:none" id="docErr-PAN"></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <input type="file" id="docFile-PAN" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="display:none" onchange="handleDocFileInput('PAN', this)" />
+                    <button type="button" class="doc-upload-btn" id="docBtn-PAN" onclick="document.getElementById('docFile-PAN').click()">↑ Upload</button>
+                    <button type="button" class="link-btn" id="docRem-PAN" style="display:none;color:#dc2626;font-size:11.5px" onclick="removeDocUpload('PAN')">Remove</button>
+                  </div>
+                </div>
+
+                <div class="doc-row" id="dropZone-AADHAAR" ondragover="handleDocDragOver(event, this)" ondragleave="handleDocDragLeave(this)" ondrop="handleDocDrop(event, 'AADHAAR', this)">
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <span style="font-size:12.5px;font-weight:700">Identity &amp; Address Proof *</span>
+                      <span class="badge badge-green" id="docBadge-AADHAAR" style="display:none">Uploaded</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--muted)" id="docLbl-AADHAAR">Drag and drop file here or click Upload (PDF, JPG, PNG max 2 MB)</div>
+                    <div style="font-size:11px;color:#dc2626;margin-top:3px;display:none" id="docErr-AADHAAR"></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <input type="file" id="docFile-AADHAAR" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="display:none" onchange="handleDocFileInput('AADHAAR', this)" />
+                    <button type="button" class="doc-upload-btn" id="docBtn-AADHAAR" onclick="document.getElementById('docFile-AADHAAR').click()">↑ Upload</button>
+                    <button type="button" class="link-btn" id="docRem-AADHAAR" style="display:none;color:#dc2626;font-size:11.5px" onclick="removeDocUpload('AADHAAR')">Remove</button>
+                  </div>
+                </div>
+
+                <div class="doc-row" id="dropZone-INCOME_PROOF" ondragover="handleDocDragOver(event, this)" ondragleave="handleDocDragLeave(this)" ondrop="handleDocDrop(event, 'INCOME_PROOF', this)">
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <span style="font-size:12.5px;font-weight:700">Income Proof *</span>
+                      <span class="badge badge-green" id="docBadge-INCOME_PROOF" style="display:none">Uploaded</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--muted)" id="docLbl-INCOME_PROOF">Drag and drop file here or click Upload (PDF, JPG, PNG max 2 MB)</div>
+                    <div style="font-size:11px;color:#dc2626;margin-top:3px;display:none" id="docErr-INCOME_PROOF"></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <input type="file" id="docFile-INCOME_PROOF" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="display:none" onchange="handleDocFileInput('INCOME_PROOF', this)" />
+                    <button type="button" class="doc-upload-btn" id="docBtn-INCOME_PROOF" onclick="document.getElementById('docFile-INCOME_PROOF').click()">↑ Upload</button>
+                    <button type="button" class="link-btn" id="docRem-INCOME_PROOF" style="display:none;color:#dc2626;font-size:11.5px" onclick="removeDocUpload('INCOME_PROOF')">Remove</button>
+                  </div>
+                </div>
+
+                <div class="doc-row" id="dropZone-BANK_STATEMENT" ondragover="handleDocDragOver(event, this)" ondragleave="handleDocDragLeave(this)" ondrop="handleDocDrop(event, 'BANK_STATEMENT', this)">
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <span style="font-size:12.5px;font-weight:700">Bank Statement *</span>
+                      <span class="badge badge-green" id="docBadge-BANK_STATEMENT" style="display:none">Uploaded</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--muted)" id="docLbl-BANK_STATEMENT">Drag and drop file here or click Upload (PDF, JPG, PNG max 2 MB)</div>
+                    <div style="font-size:11px;color:#dc2626;margin-top:3px;display:none" id="docErr-BANK_STATEMENT"></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <input type="file" id="docFile-BANK_STATEMENT" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="display:none" onchange="handleDocFileInput('BANK_STATEMENT', this)" />
+                    <button type="button" class="doc-upload-btn" id="docBtn-BANK_STATEMENT" onclick="document.getElementById('docFile-BANK_STATEMENT').click()">↑ Upload</button>
+                    <button type="button" class="link-btn" id="docRem-BANK_STATEMENT" style="display:none;color:#dc2626;font-size:11.5px" onclick="removeDocUpload('BANK_STATEMENT')">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="display:flex;flex-direction:column;gap:10px">
+                <div style="font-size:15px;font-weight:700">Consent &amp; Declaration</div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
+                  <input type="checkbox" id="agreeAccurate" style="accent-color:#5b5bd6" />
+                  <span>I confirm the information provided is accurate. *</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
+                  <input type="checkbox" id="agreePrivacy" style="accent-color:#5b5bd6" />
+                  <span>I consent to verification and have read the Privacy Policy. *</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+            <div>
+              <span style="font-size:12px;color:var(--muted)">ⓘ Submission does not guarantee approval.</span>
+              <div id="applyMissingDocsMsg" style="font-size:11.5px;color:#b45309;margin-top:3px"></div>
+            </div>
+            <div style="display:flex;gap:10px">
+              <button type="button" class="btn-outline" id="saveDraftBtn">Save as Draft</button>
+              <button type="submit" class="btn-primary" id="submitLoanBtn" disabled style="opacity:0.5;cursor:not-allowed">Submit Loan Application</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- APPLICATION STATUS -->
+      <section class="view-section" id="view-status">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Application Status</h1>
+            <p class="page-sub">Track your submitted loan applications and review progress.</p>
+          </div>
+          <button class="btn-primary" data-view-jump="apply">+ Apply for a Loan</button>
+        </div>
+        <div id="loansRepayNotice" style="display:none;margin-bottom:14px;padding:12px 16px;border-radius:12px;font-size:13px"></div>
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Applicant</th>
+                <th>Loan Type</th>
+                <th>Amount</th>
+                <th>Tenure</th>
+                <th>Lender</th>
+                <th>Stage</th>
+              </tr>
+            </thead>
+            <tbody id="applicationStatusBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MY LOANS -->
+      <section class="view-section" id="view-loans">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">My Loans</h1>
+            <p class="page-sub">All active and closed loans linked to your account.</p>
+          </div>
+          <button class="btn-primary" data-view-jump="apply">+ Apply for a Loan</button>
+        </div>
+        <div id="loansRepayNotice" style="display:none;margin-bottom:14px;padding:12px 16px;border-radius:12px;font-size:13px"></div>
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Loan ID</th>
+                <th>Type</th>
+                <th>Principal</th>
+                <th>Interest</th>
+                <th>Tenure</th>
+                <th>Monthly EMI</th>
+                <th>Progress</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="allLoansBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EMI CALCULATOR -->
+      <section class="view-section" id="view-emi">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">EMI Calculator</h1>
+            <p class="page-sub">Plan your monthly repayments before applying.</p>
+          </div>
+        </div>
+        <div class="card form-grid">
+          <div class="field">
+            <label for="calcPrincipal">Loan Amount (₹)</label>
+            <input id="calcPrincipal" type="number" min="5000" max="1000000" value="50000" />
+          </div>
+          <div class="field">
+            <label for="calcRate">Interest Rate (% p.a.)</label>
+            <input id="calcRate" type="number" min="6" max="30" step="0.5" value="12" />
+          </div>
+          <div class="field">
+            <label for="calcTenure">Tenure (Months)</label>
+            <input id="calcTenure" type="number" min="3" max="60" value="12" />
+          </div>
+          <div class="field" style="justify-content:center;background:var(--lavender-soft);padding:14px;border-radius:12px">
+            <span style="font-size:12px;color:#475569">Monthly EMI</span>
+            <strong style="font-size:24px;color:var(--primary-dark)" id="calcResult">₹4,442</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPAYMENT CALENDAR -->
+      <section class="view-section" id="view-calendar">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Repayment Calendar</h1>
+            <p class="page-sub">Your upcoming EMI schedule and due dates.</p>
+          </div>
+        </div>
+        <div class="card">
+          <p style="font-size:14px;color:#475569;margin-bottom:14px">Next scheduled installment: <strong id="fullCalDue">-</strong></p>
+          <div class="cal-grid" id="fullCalendarGrid" style="max-width:420px"></div>
+        </div>
+      </section>
+
+      <!-- MAKE PAYMENT -->
+      <section class="view-section" id="view-pay">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Make Payment</h1>
+            <p class="page-sub">Pay your upcoming EMI securely via UPI, Net Banking, or Card.</p>
+          </div>
+        </div>
+        <div class="card">
+          <form id="makePaymentForm" class="form-grid">
+            <div class="field">
+              <label for="payAmount">Amount (₹)</label>
+              <input id="payAmount" type="number" min="100" required />
+            </div>
+            <div class="field">
+              <label for="payMethod">Payment Method</label>
+              <select id="payMethod">
+                <option value="UPI">UPI</option>
+                <option value="Net Banking">Net Banking</option>
+                <option value="Debit Card">Debit Card</option>
+              </select>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn-primary">Confirm &amp; Pay EMI</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- PAYMENT HISTORY -->
+      <section class="view-section" id="view-history">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Payment History</h1>
+            <p class="page-sub">Verified receipts and transaction records.</p>
+          </div>
+        </div>
+        <div id="historyRepayNotice" style="display:none;margin-bottom:14px;padding:12px 16px;border-radius:12px;font-size:13px"></div>
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Receipt ID</th>
+                <th>Date</th>
+                <th>Loan ID</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="allPaymentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section class="view-section" id="view-documents">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Receipts &amp; Documents</h1>
+            <p class="page-sub">Download your loan agreement, repayment schedule, and verified receipts.</p>
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="help-item" onclick="downloadDoc('Loan_Agreement.txt', 'CredNexa Loan Agreement\nBorrower: ' + window.__session.name + '\nStatus: Active')">
+            <div class="help-item-left">
+              <div class="help-ico">📄</div>
+              <div>
+                <div style="font-weight:700;font-size:14px">Signed Loan Agreement</div>
+                <div style="font-size:12px;color:#64748b">Verified digital agreement</div>
+              </div>
+            </div>
+            <span class="btn-outline">Download</span>
+          </div>
+          <div class="help-item" onclick="downloadDoc('Repayment_Schedule.txt', 'CredNexa Repayment Schedule\nBorrower: ' + window.__session.name)">
+            <div class="help-item-left">
+              <div class="help-ico">📅</div>
+              <div>
+                <div style="font-weight:700;font-size:14px">Amortization &amp; Repayment Schedule</div>
+                <div style="font-size:12px;color:#64748b">Monthly principal and interest breakdown</div>
+              </div>
+            </div>
+            <span class="btn-outline">Download</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- REQUEST REPAYMENT CHANGE -->
+      <section class="view-section" id="view-repayment-change">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Request Repayment Change</h1>
+            <p class="page-sub">Submit a Part Prepayment, EMI Reschedule, or Foreclosure request to your lender.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:18px">
+          <form id="repaymentChangeForm" class="form-grid">
+            <div class="field">
+              <label for="changeLoanId">Select Loan</label>
+              <select id="changeLoanId" required></select>
+            </div>
+            <div class="field">
+              <label for="changeType">Request Type</label>
+              <select id="changeType">
+                <option value="Part Prepayment">Part Prepayment</option>
+                <option value="EMI Reschedule">EMI Reschedule</option>
+                <option value="Foreclosure">Foreclosure</option>
+              </select>
+            </div>
+            <div class="field" id="changeAmountWrap">
+              <label for="changeAmount">Prepayment Amount (₹)</label>
+              <input id="changeAmount" type="number" min="1000" placeholder="25000" value="25000" />
+            </div>
+            <div class="field">
+              <label for="changeDate">Preferred Date</label>
+              <input id="changeDate" type="date" required />
+            </div>
+            <div class="field full">
+              <label for="changeReason">Reason</label>
+              <textarea id="changeReason" rows="3" placeholder="Explain your request briefly..." required></textarea>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn-primary">Submit Request</button>
+            </div>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <h3 class="section-title" style="margin-bottom:10px">My Repayment Change Requests</h3>
+          <table>
+            <thead><tr><th>Request ID</th><th>Loan ID</th><th>Type</th><th>Details</th><th>Status</th><th>Lender Decision</th><th>Actions</th></tr></thead>
+            <tbody id="borrowerRepayReqBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RAISE COMPLAINT -->
+      <section class="view-section" id="view-complaint">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Raise a Complaint</h1>
+            <p class="page-sub">Our support team will review your ticket and reply promptly.</p>
+          </div>
+        </div>
+        <div class="card">
+          <form id="complaintForm" class="form-grid">
+            <div class="field">
+              <label for="compCat">Category</label>
+              <select id="compCat">
+                <option>Payment Not Reflected</option>
+                <option>Incorrect EMI / Fee</option>
+                <option>Document Verification</option>
+                <option>Other Support</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="compSubject">Subject</label>
+              <input id="compSubject" type="text" placeholder="Short summary of your issue" required />
+            </div>
+            <div class="field full">
+              <label for="compDesc">Details</label>
+              <textarea id="compDesc" rows="3" placeholder="Include transaction or loan ID if applicable..." required></textarea>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn-primary">Submit Ticket</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- AI VOICE ASSISTANT -->
+      <section class="view-section" id="view-assistant">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">AI Voice Assistant</h1>
+            <p class="page-sub">Ask quick questions about your CredNexa loan account.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn-outline" onclick="askAi('What is my next EMI amount and due date?')">Next EMI &amp; due date</button>
+            <button class="btn-outline" onclick="askAi('What is my remaining principal balance?')">Remaining balance</button>
+            <button class="btn-outline" onclick="askAi('How can I download my latest receipt?')">Download receipt</button>
+          </div>
+          <div id="aiReplyBox" style="background:var(--lavender-soft);padding:14px;border-radius:12px;font-size:13.5px;color:var(--primary-dark)">
+            Hi! Tap any question above to get instant details about your loan.
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE & SETTINGS -->
+      <section class="view-section" id="view-profile">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Profile &amp; Settings</h1>
+            <p class="page-sub">Your registered borrower account details.</p>
+          </div>
+        </div>
+
+        <!-- Profile Summary -->
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+          <div style="display:flex;align-items:center;gap:16px">
+            <div id="profAvatarCircle" style="width:56px;height:56px;border-radius:999px;background:var(--lavender-soft);color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:22px">V</div>
+            <div>
+              <div style="font-size:12.5px;color:#64748b;font-weight:600">Profile Summary</div>
+              <div style="font-size:20px;font-weight:800" id="profSummaryName">Borrower</div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#64748b;margin-top:4px">
+                <span id="profBorrowerId">Borrower ID: CN-00124</span>
+                <span>|</span>
+                <span>Role: Borrower</span>
+                <span>|</span>
+                <span class="badge badge-green" id="profSummaryEmailBadge">Email Verified</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn-outline" id="editProfileBtn">Edit Profile</button>
+            <button type="button" class="btn-outline" id="cancelProfileEditBtn" style="display:none">Cancel</button>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin-bottom:20px">
+          <!-- Personal Information (left) -->
+          <div class="card col-6">
+            <div class="card-head" style="margin-bottom:6px">
+              <div>
+                <h2 class="card-title">Personal Information</h2>
+                <p style="font-size:12px;color:#64748b">View and update your personal details. Identity changes may require verification.</p>
+              </div>
+            </div>
+            <form id="personalInfoForm" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+              <div class="prof-row"><label>Full Name</label><input id="profName" type="text" readonly /></div>
+              <div class="prof-row"><label>Email Address</label><input id="profEmail" type="email" readonly /></div>
+              <div class="prof-row"><label>Mobile Number</label><input id="profMobile" type="text" readonly /></div>
+              <div class="prof-row"><label>Date of Birth (DOB)</label><input id="profDob" type="text" placeholder="Not provided" readonly /></div>
+              <div class="prof-row"><label>Address</label><input id="profAddress" type="text" placeholder="Not provided" readonly /></div>
+              <div class="prof-row"><label>City</label><input id="profCity" type="text" readonly /></div>
+              <div class="prof-row"><label>State</label><select id="profState" disabled></select></div>
+              <div class="prof-row" id="profPinWrap" style="display:none"><label>PIN Code</label><input id="profPin" type="text" maxlength="6" placeholder="600001" /></div>
+              <div id="profIdentityNote" style="display:none;font-size:11.5px;color:#b45309">Identity changes may require verification.</div>
+              <div style="margin-top:6px"><button type="submit" class="btn-primary" id="saveProfileBtn">Save Changes</button></div>
+            </form>
+          </div>
+
+          <!-- Verification & Bank Details (right) -->
+          <div class="card col-6">
+            <div class="card-head" style="margin-bottom:6px">
+              <div>
+                <h2 class="card-title">Verification &amp; Bank Details</h2>
+                <p style="font-size:12px;color:#64748b">Complete your verification and add your bank account to unlock all features.</p>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">Email Verification</strong><div style="font-size:11.5px;color:#64748b">Verify your email address.</div></div>
+                <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-green" id="profEmailVerBadge">Verified</span><button type="button" class="btn-outline" id="verifyEmailBtn" style="display:none;padding:6px 12px;font-size:12px">Verify Email</button></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">Mobile Verification</strong><div style="font-size:11.5px;color:#64748b">Verify your mobile number.</div></div>
+                <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-amber" id="profMobileVerBadge">Pending</span><button type="button" class="btn-outline" id="verifyMobileBtn" style="padding:6px 12px;font-size:12px">Verify Mobile</button></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">KYC Verification</strong><div style="font-size:11.5px;color:#64748b">Complete your KYC to continue.</div></div>
+                <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-amber" id="profKycBadge">Pending</span><button type="button" class="btn-outline" id="completeKycBtn" style="padding:6px 12px;font-size:12px">Complete KYC</button></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <div><strong style="font-size:13px">Bank Account</strong><div style="font-size:11.5px;color:#64748b" id="profBankSub">Add a bank account for loan disbursal and repayments.</div></div>
+                <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-amber" id="profBankBadge">Not linked</span><button type="button" class="btn-outline" id="addBankBtn" style="padding:6px 12px;font-size:12px">Add Bank Account</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin-bottom:20px">
+          <!-- Security (left) -->
+          <div class="card col-6">
+            <div class="card-head" style="margin-bottom:6px">
+              <div>
+                <h2 class="card-title">Security</h2>
+                <p style="font-size:12px;color:#64748b">Manage your account security and access.</p>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">Change Password</strong><div style="font-size:11.5px;color:#64748b">Update your account password.</div></div>
+                <button type="button" class="btn-outline" id="changePwdBtn" style="padding:6px 12px;font-size:12px">Change Password</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">Two-step Verification</strong><div style="font-size:11.5px;color:#64748b" id="twoStepStatusText">Add an extra layer of security to your account.</div></div>
+                <button type="button" class="btn-outline" id="twoStepBtn" style="padding:6px 12px;font-size:12px">Enable</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <div><strong style="font-size:13px">Active Sessions</strong><div style="font-size:11.5px;color:#64748b">View and manage devices where you're currently logged in.</div></div>
+                <button type="button" class="btn-outline" id="viewSessionsBtn" style="padding:6px 12px;font-size:12px">View Sessions</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preferences (right) -->
+          <div class="card col-6">
+            <div class="card-head" style="margin-bottom:6px">
+              <div>
+                <h2 class="card-title">Preferences</h2>
+                <p style="font-size:12px;color:#64748b">Manage your communication and app preferences.</p>
+              </div>
+              <span id="prefSavedTag" style="font-size:11.5px;color:#16a34a;font-weight:700;display:none">Saved</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">Preferred Language</strong><div style="font-size:11.5px;color:#64748b">Choose your preferred language for the platform.</div></div>
+                <select id="prefLangSelect" style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:12.5px">
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Tamil">Tamil</option>
+                  <option value="Telugu">Telugu</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">EMI Reminders</strong><div style="font-size:11.5px;color:#64748b">Get reminders for upcoming EMI payments.</div></div>
+                <label class="cn-switch"><input type="checkbox" id="prefEmiToggle" checked /><span class="cn-slider"></span></label>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f8">
+                <div><strong style="font-size:13px">Email Notifications</strong><div style="font-size:11.5px;color:#64748b">Receive important updates and alerts via email.</div></div>
+                <label class="cn-switch"><input type="checkbox" id="prefEmailToggle" checked /><span class="cn-slider"></span></label>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <div><strong style="font-size:13px">SMS Notifications</strong><div style="font-size:11.5px;color:#64748b">Receive important updates and alerts via SMS.</div></div>
+                <label class="cn-switch"><input type="checkbox" id="prefSmsToggle" /><span class="cn-slider"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy & Account (full width) -->
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+          <div>
+            <h2 class="card-title" style="margin-bottom:4px">Privacy &amp; Account</h2>
+            <p style="font-size:12.5px;color:#64748b">Manage your data consent, account closure, or log out from your account.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn-outline" id="manageConsentBtn">Manage Consent</button>
+            <button type="button" class="btn-outline" id="requestClosureBtn">Request Account Closure</button>
+            <button type="button" class="btn-outline" id="profLogoutBtn">Logout</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Profile Action Modals -->
+  <div class="modal-backdrop" id="profileActionModal">
+    <div class="modal-card" style="max-width:480px">
+      <div class="modal-head">
+        <h3 style="font-size:17px;font-weight:700" id="profModalTitle">Action</h3>
+        <button class="link-btn" id="closeProfModalBtn">✕</button>
+      </div>
+      <div id="profModalBody" style="font-size:13px"></div>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div class="modal-backdrop" id="logoutModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 style="font-size:17px;font-weight:700">Log out of CredNexa?</h3>
+        <button class="link-btn" id="closeLogoutModal">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:#64748b;margin-bottom:18px">Are you sure you want to log out? You will be redirected to the login page.</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn-outline" id="cancelLogoutBtn">Cancel</button>
+        <button class="btn-primary" style="background:#dc2626" id="confirmLogoutBtn">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="src/services/authService.js"></script>
+  <script>
+    (function () {
+      var session = CredNexaAuth.requireAuth(["borrower"]);
+      if (!session) return;
+      window.__session = session;
+
+      // Wire navigation FIRST so sidebar and jump buttons always work
+      var viewTitles = {
+        overview: "Overview",
+        apply: "Apply New Loan",
+        loans: "My Loans",
+        status: "Application Status",
+        emi: "EMI Calculator",
+        calendar: "Repayment Calendar",
+        pay: "Make Payment",
+        history: "Payment History",
+        documents: "Receipts & Documents",
+        "repayment-change": "Request Repayment Change",
+        complaint: "Raise Complaint",
+        assistant: "AI Voice Assistant",
+        profile: "Profile & Settings"
+      };
+
+      function switchView(view) {
+        document.querySelectorAll(".view-section").forEach(function (el) { el.classList.remove("active"); });
+        var target = document.getElementById("view-" + view);
+        if (target) target.classList.add("active");
+
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-view") === view);
+        });
+        document.getElementById("breadcrumbTitle").textContent = viewTitles[view] || "Overview";
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("mobileOverlay").classList.remove("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      window.switchView = switchView;
+
+      document.querySelectorAll("[data-view]").forEach(function (btn) {
+        btn.addEventListener("click", function () { switchView(btn.getAttribute("data-view")); });
+      });
+      document.querySelectorAll("[data-view-jump]").forEach(function (btn) {
+        btn.addEventListener("click", function () { switchView(btn.getAttribute("data-view-jump")); });
+      });
+
+      var portfolio = CredNexaAuth.getBorrowerPortfolio(session.email);
+      var firstName = (session.name || "Borrower").split(" ")[0];
+      var parseMoney = function (v) {
+        if (typeof v === "number") return v;
+        return Number(String(v || "0").replace(/[^\d.]/g, "")) || 0;
+      };
+      var parsePaidCount = function (v) {
+        if (typeof v === "number") return v;
+        var m = String(v || "0").match(/^\d+/);
+        return m ? Number(m[0]) : 0;
+      };
+      var fmt = function (n) {
+        return "₹" + parseMoney(n).toLocaleString("en-IN");
+      };
+
+      // Populate topbar, greeting, profile & apply form defaults
+      document.getElementById("greetingHeading").textContent = "Good morning, " + firstName;
+      document.getElementById("userAvatar").textContent = firstName.charAt(0).toUpperCase();
+      document.getElementById("topUserName").textContent = session.name;
+      document.getElementById("topUserEmail").textContent = session.email;
+      document.getElementById("dropUserName").textContent = session.name;
+      document.getElementById("dropUserEmail").textContent = session.email;
+      document.getElementById("appFullName").value = session.name;
+      document.getElementById("appEmail").value = session.email;
+      document.getElementById("appHolderName").value = session.name;
+
+      var backendBorrowerData = null;
+
+      async function syncBackendBorrowerData() {
+        try {
+          if (!CredNexaAuth.apiMe || !CredNexaAuth.apiLendingRequest) return;
+          var me = await CredNexaAuth.apiMe();
+          if (!me.ok || !me.user || me.user.role !== "borrower") return;
+          var res = await CredNexaAuth.apiLendingRequest("/borrower/dashboard", "GET");
+          if (res.ok && res.data) {
+            backendBorrowerData = res.data;
+            renderTables();
+          }
+        } catch (e) {}
+      }
+
+      function getMergedLoans() {
+        var baseLoans = (portfolio.loans || []).slice();
+        var storeLoans = CredNexaAuth.getStoreLoans ? CredNexaAuth.getStoreLoans(session.id, session.email) : [];
+        var remoteLoans = (backendBorrowerData && backendBorrowerData.loans) || [];
+        var seen = {};
+        var mapLoan = function (l) {
+          return {
+            id: l.id,
+            type: l.type || "Personal Loan",
+            principal: l.principal,
+            outstanding: l.outstanding,
+            rate: String(l.rate || 12) + "% p.a.",
+            tenure: (l.tenureMonths || 12) + " months",
+            emi: l.emi,
+            paidEmis: l.paidEmis || 0,
+            due: l.due || "10 Feb 2027",
+            status: l.status || "Active"
+          };
+        };
+        var mapped = [];
+        remoteLoans.forEach(function (l) { seen[l.id] = true; mapped.push(mapLoan(l)); });
+        storeLoans.forEach(function (l) { if (!seen[l.id]) { seen[l.id] = true; mapped.push(mapLoan(l)); } });
+        return mapped.concat(baseLoans.filter(function (l) { return !seen[l.id]; }));
+      }
+
+      var primaryLoan = null;
+
+      function renderOverviewAndCal() {
+        var loans = getMergedLoans();
+        primaryLoan = loans[0] || null;
+
+        if (!primaryLoan) {
+          document.getElementById("kpiOutstanding").textContent = "₹0";
+          document.getElementById("kpiNextEmi").textContent = "₹0";
+          document.getElementById("kpiPaid").textContent = "₹0";
+          document.getElementById("kpiActiveLoans").textContent = "0";
+          document.getElementById("activeLoanSection").style.display = "none";
+          document.getElementById("emptyLoanSection").style.display = "block";
+          document.getElementById("fullCalDue").textContent = "No upcoming EMI due";
+          document.getElementById("fullCalendarGrid").innerHTML = '<div style="grid-column:span 7;text-align:left;color:#64748b;font-size:13px">No repayment schedule yet. <button class="link-btn" onclick="switchView(\'apply\')">Apply for a Loan</button></div>';
+          return;
+        }
+
+        document.getElementById("activeLoanSection").style.display = "block";
+        document.getElementById("emptyLoanSection").style.display = "none";
+        var totalEmis = parseInt(primaryLoan.tenure, 10) || 12;
+        var paidEmis = parsePaidCount(primaryLoan.paidEmis);
+        var pct = Math.min(100, Math.round((paidEmis / totalEmis) * 100));
+        var principalNum = parseMoney(primaryLoan.principal);
+        var outstandingNum = primaryLoan.outstanding !== undefined ? parseMoney(primaryLoan.outstanding) : parseMoney(portfolio.summary.outstanding);
+        var nextEmiNum = primaryLoan.emi !== undefined ? parseMoney(primaryLoan.emi) : parseMoney(portfolio.summary.nextEmi);
+        var nextDueStr = primaryLoan.due || portfolio.summary.nextDueDate || "10 Feb 2027";
+        var principalPaid = Math.max(0, principalNum - outstandingNum);
+
+        // KPIs
+        document.getElementById("kpiOutstanding").textContent = fmt(outstandingNum);
+        document.getElementById("kpiNextEmi").textContent = fmt(nextEmiNum);
+        document.getElementById("kpiPaid").textContent = fmt(principalPaid);
+        document.getElementById("kpiActiveLoans").textContent = String(loans.filter(function (x) { return x.status === "Active"; }).length || 1);
+
+        // Active loan card
+        document.getElementById("activeLoanStatus").textContent = primaryLoan.status;
+        document.getElementById("activeLoanType").textContent = primaryLoan.type;
+        document.getElementById("activeLoanId").textContent = "ID: " + primaryLoan.id;
+        document.getElementById("activeLoanPrincipal").textContent = fmt(principalNum);
+        document.getElementById("activeLoanRate").textContent = String(primaryLoan.rate).replace(" p.a.", "");
+        document.getElementById("activeLoanTenure").textContent = primaryLoan.tenure;
+        document.getElementById("activeLoanProgressText").textContent = paidEmis + " of " + totalEmis + " installments paid";
+        document.getElementById("activeLoanProgressBar").style.width = Math.max(12, pct) + "%";
+        document.getElementById("activeLoanProgressBar").textContent = pct + "%";
+
+        // Upcoming payment
+        document.getElementById("upcomingAmount").textContent = fmt(nextEmiNum);
+        document.getElementById("upcomingDate").textContent = nextDueStr;
+        document.getElementById("payAmount").value = nextEmiNum;
+        document.getElementById("calDueText").textContent = nextDueStr;
+        document.getElementById("fullCalDue").textContent = nextDueStr;
+
+        // Bar Chart (12 months)
+        var months = ["Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026","Nov 2026","Dec 2026","Jan 2027"];
+        var chartEl = document.getElementById("repaymentChart");
+        var maxVal = Math.max(6000, Math.ceil((nextEmiNum || 4442) / 1500) * 1500);
+        var yHtml = '<div class="y-axis"><span>₹' + maxVal.toLocaleString("en-IN") + '</span><span>₹' + Math.round(maxVal * 0.75).toLocaleString("en-IN") + '</span><span>₹' + Math.round(maxVal * 0.5).toLocaleString("en-IN") + '</span><span>₹' + Math.round(maxVal * 0.25).toLocaleString("en-IN") + '</span><span>₹0</span></div>';
+        var barMonths = ["Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan"];
+        var barsHtml = barMonths.map(function (m, idx) {
+          var isPaid = idx < paidEmis;
+          var h = Math.max(24, Math.round(((nextEmiNum || 4442) / maxVal) * 155));
+          return '<div class="bar-col" style="cursor:pointer" onclick="openHistoryForMonth(\'' + m + '\')" title="' + m + ': ' + fmt(nextEmiNum) + ' (' + (isPaid ? "Paid" : "Upcoming") + ')"><div class="bar-pill ' + (isPaid ? "paid" : "upcoming") + '" style="height:' + h + 'px"></div><span class="bar-lbl">' + m + '</span></div>';
+        }).join("");
+        chartEl.innerHTML = yHtml + barsHtml;
+
+        function renderCalendar(targetId) {
+          var dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+          var html = dows.map(function (d) { return '<div class="cal-dow">' + d + '</div>'; }).join("");
+          for (var b = 0; b < 5; b++) html += '<div></div>';
+          var dueDay = 10;
+          var mDay = String(nextDueStr).match(/-(\d{2})$/) || String(nextDueStr).match(/^(\d{1,2})\b/);
+          if (mDay) dueDay = Number(mDay[1]) || 10;
+          for (var day = 1; day <= 31; day++) {
+            var cls = day === dueDay ? "cal-day due" : "cal-day";
+            var clickAttr = day === dueDay ? ' style="cursor:pointer" onclick="switchView(\'calendar\')" title="Next EMI due"' : '';
+            html += '<div class="' + cls + '"' + clickAttr + '>' + day + '</div>';
+          }
+          document.getElementById(targetId).innerHTML = html;
+        }
+        renderCalendar("miniCalendar");
+        renderCalendar("fullCalendarGrid");
+      }
+
+      var expandedAppId = null;
+      window.toggleAppDetail = function (appId) {
+        expandedAppId = expandedAppId === appId ? null : appId;
+        renderTables();
+      };
+
+      // Tables
+      function renderTables() {
+        renderOverviewAndCal();
+        var loans = getMergedLoans();
+        document.getElementById("allLoansBody").innerHTML = loans.length
+          ? loans.map(function (l) {
+              var total = parseInt(l.tenure, 10) || 12;
+              var paidStr = String(l.paidEmis).indexOf("of") !== -1 ? l.paidEmis : (l.paidEmis + " of " + total);
+              return '<tr><td><strong>' + l.id + '</strong></td><td>' + l.type + '</td><td>' + fmt(l.principal) + '</td><td>' + l.rate + '</td><td>' + l.tenure + '</td><td>' + fmt(l.emi) + '</td><td>' + paidStr + '</td><td><span class="badge badge-green">' + l.status + '</span></td></tr>';
+            }).join("")
+          : '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px">No loans yet. <button class="link-btn" onclick="switchView(\'apply\')">Apply for a Loan</button></td></tr>';
+
+        var remotePayments = (backendBorrowerData && backendBorrowerData.payments) || [];
+        var localPayments = portfolio.payments || [];
+        var seenRcpt = {};
+        var mergedPayments = [];
+        remotePayments.forEach(function (p) {
+          var key = p.receipt || p.receiptNo || p.id;
+          seenRcpt[key] = true;
+          mergedPayments.push({
+            receipt: key,
+            date: p.paidAt ? String(p.paidAt).slice(0, 10) : (p.date || "Today"),
+            loanId: p.loanId,
+            amount: p.amount,
+            method: p.method || "UPI",
+            status: p.status || "Paid"
+          });
+        });
+        localPayments.forEach(function (p) {
+          if (!seenRcpt[p.receipt]) mergedPayments.push(p);
+        });
+        var rows = mergedPayments.map(function (p) {
+          return '<tr><td><strong>' + p.receipt + '</strong></td><td>' + p.date + '</td><td>' + p.loanId + '</td><td>' + fmt(p.amount) + '</td><td>' + p.method + '</td><td><span class="badge badge-green">' + p.status + '</span></td><td><button class="link-btn" onclick="downloadDoc(\'' + p.receipt + '.txt\', \'CredNexa Receipt ' + p.receipt + '\\nDate: ' + p.date + '\\nLoan: ' + p.loanId + '\\nAmount: ' + fmt(p.amount) + '\')">Download</button></td></tr>';
+        }).join("");
+        document.getElementById("recentPaymentsBody").innerHTML = rows || '<tr><td colspan="7" style="color:#64748b;text-align:center;padding:18px">No payments recorded yet.</td></tr>';
+        document.getElementById("allPaymentsBody").innerHTML = rows || '<tr><td colspan="7" style="color:#64748b;text-align:center;padding:24px">No payment history yet.</td></tr>';
+
+        // Populate Repayment Change Loan dropdown & Borrower Requests table + Notices
+        var changeLoanSel = document.getElementById("changeLoanId");
+        if (changeLoanSel) {
+          var activeBorrowLoans = loans.filter(function (l) { return l.status !== "Closed" && l.status !== "Trashed"; });
+          changeLoanSel.innerHTML = activeBorrowLoans.length
+            ? activeBorrowLoans.map(function (l) {
+                return '<option value="' + l.id + '">' + l.id + ' · ' + l.type + ' (EMI ' + fmt(l.emi) + ')</option>';
+              }).join("")
+            : '<option value="">No active loans</option>';
+        }
+        var localReqs = CredNexaAuth.getBorrowerRepaymentRequests ? CredNexaAuth.getBorrowerRepaymentRequests(session.id, session.email) : [];
+        var remoteReqs = (backendBorrowerData && backendBorrowerData.repaymentRequests) || [];
+        var seenReq = {};
+        var myReqs = [];
+        remoteReqs.forEach(function (r) { seenReq[r.id] = true; myReqs.push(r); });
+        localReqs.forEach(function (r) { if (!seenReq[r.id]) myReqs.push(r); });
+        var reqTbody = document.getElementById("borrowerRepayReqBody");
+        if (reqTbody) {
+          reqTbody.innerHTML = myReqs.length
+            ? myReqs.map(function (r) {
+                var stCls = r.status === "Approved" ? "badge-green" : (r.status === "Rejected" || r.status === "Cancelled") ? "badge-amber" : "badge-lav";
+                var decText = r.loanInactiveNotice
+                  ? '<span style="color:#dc2626;font-weight:600">' + r.loanInactiveNotice + '</span>'
+                  : (r.lenderDecisionReason || '-');
+                var actBtn = (r.status === "Pending" && !r.loanInactiveNotice)
+                  ? '<button type="button" class="link-btn" style="color:#dc2626" onclick="cancelMyRepayReq(\'' + r.id + '\')">Cancel</button>'
+                  : '-';
+                return '<tr><td><strong>' + r.id + '</strong></td><td>' + r.loanId + '</td><td>' + r.requestType + '</td><td>' + (r.requestedAmount ? fmt(r.requestedAmount) + ' · ' : '') + (r.reason || '') + '</td><td><span class="badge ' + stCls + '">' + r.status + '</span></td><td>' + decText + '</td><td>' + actBtn + '</td></tr>';
+              }).join("")
+            : '<tr><td colspan="7" style="color:#64748b;text-align:center;padding:18px">No repayment change requests submitted yet.</td></tr>';
+        }
+        var decidedReqs = myReqs.filter(function (r) { return r.status === "Approved" || r.status === "Rejected"; });
+        ["loansRepayNotice", "historyRepayNotice"].forEach(function (elId) {
+          var el = document.getElementById(elId);
+          if (!el) return;
+          if (!decidedReqs.length) { el.style.display = "none"; return; }
+          var latest = decidedReqs[0];
+          var isApp = latest.status === "Approved";
+          el.style.display = "block";
+          el.style.background = isApp ? "#dcfce7" : "#fee2e2";
+          el.style.color = isApp ? "#166534" : "#991b1b";
+          el.innerHTML = '<strong>Repayment Request ' + latest.id + ' (' + latest.loanId + ') ' + latest.status + '</strong>' +
+            (latest.decidedAt ? ' on ' + String(latest.decidedAt).slice(0, 10) : '') +
+            (latest.lenderDecisionReason ? ': ' + latest.lenderDecisionReason : '.');
+        });
+
+        var isDeactivated = CredNexaAuth.isCustomerDeactivated ? CredNexaAuth.isCustomerDeactivated(session.id, session.email) : false;
+        var holdBanner = document.getElementById("deactivatedHoldBanner");
+        if (holdBanner) holdBanner.style.display = isDeactivated ? "block" : "none";
+        if (typeof refreshSubmitState === "function") refreshSubmitState();
+
+        // KYC Completion Banner on Overview
+        var profForKyc = CredNexaAuth.getBorrowerProfile ? CredNexaAuth.getBorrowerProfile(session.id, session.email, session.name) : null;
+        var kycBanner = document.getElementById("kycCompleteBanner");
+        if (kycBanner && profForKyc) {
+          kycBanner.style.display = (profForKyc.kycStatus === "Verified") ? "none" : "flex";
+        }
+
+        // Strictly filter applications by logged-in session userId / email + merge backend MySQL applications
+        var localApps = CredNexaAuth.getBorrowerApplications
+          ? CredNexaAuth.getBorrowerApplications(session.id, session.email)
+          : (CredNexaAuth.getSharedApplications ? CredNexaAuth.getSharedApplications(session.id, session.email) : []);
+        var remoteApps = (backendBorrowerData && backendBorrowerData.applications) || [];
+        var seenApp = {};
+        var apps = [];
+        remoteApps.forEach(function (a) { seenApp[a.id] = true; apps.push(a); });
+        localApps.forEach(function (a) { if (!seenApp[a.id]) apps.push(a); });
+        var draftRaw = null;
+        try { draftRaw = localStorage.getItem(DRAFT_KEY + "_app"); } catch (e) {}
+        if (draftRaw) {
+          try {
+            var dObj = JSON.parse(draftRaw);
+            if (dObj && !apps.some(function (x) { return x.id === dObj.id; })) apps = [dObj].concat(apps);
+          } catch (e) {}
+        }
+        var appBody = document.getElementById("applicationStatusBody");
+        if (appBody) {
+          appBody.innerHTML = apps.length
+            ? apps.map(function (a) {
+                var displayStage = a.stage === "More Info Requested" ? "More information needed" : a.stage;
+                var channelTag = a.channel === "OFFLINE_OFFICE"
+                  ? ' <span class="badge badge-amber" style="font-size:10px">Created at office</span>'
+                  : a.channel === "OFFLINE_EMAIL"
+                    ? ' <span class="badge badge-amber" style="font-size:10px">Created from email</span>'
+                    : '';
+                var stageBadge = a.stage === "Approved" || a.stage === "Disbursed"
+                  ? "badge-green"
+                  : (a.stage === "Rejected" || a.stage === "Withdrawn by lender")
+                    ? "badge-amber"
+                    : "badge-lav";
+                var stageExtraStyle = a.stage === "Withdrawn by lender" ? ' style="background:#fee2e2;color:#b91c1c"' : '';
+                var rowHtml = '<tr style="cursor:pointer" onclick="toggleAppDetail(\'' + a.id + '\')"><td><strong>' + a.id + '</strong>' + channelTag + '</td><td>' + a.applicant + '</td><td>' + (a.loanType || "Personal Loan") + '</td><td>' + fmt(a.amount) + '</td><td>' + a.tenureMonths + ' months</td><td>' + a.lender + '</td><td><span class="badge ' + stageBadge + '"' + stageExtraStyle + '>' + displayStage + '</span> <span style="font-size:11px;color:#64748b;margin-left:6px">▾</span></td></tr>';
+
+                if (expandedAppId === a.id) {
+                  var steps = a.timelineSteps || [{ stage: "Submitted", reachedAt: a.submittedAt || "" }];
+                  var timelineLabels = ["Submitted", "Under Review", "Documents Verified", "Decision", "Disbursed"];
+                  var timelineHtml = '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px">' +
+                    timelineLabels.map(function (lbl) {
+                      var hit = steps.find(function (s) { return s.stage === lbl; });
+                      return '<div style="border:1px solid ' + (hit ? '#bbf7d0' : '#e2e8f0') + ';background:' + (hit ? '#f0fdf4' : '#fff') + ';border-radius:10px;padding:8px;font-size:11.5px"><div style="font-weight:700;color:' + (hit ? '#16a34a' : '#64748b') + '">' + lbl + '</div><div style="font-size:10.5px;color:#64748b">' + (hit && hit.reachedAt ? String(hit.reachedAt).slice(0, 10) : 'Pending') + '</div></div>';
+                    }).join("") + '</div>';
+
+                  var docListHtml = "";
+                  if (a.docRecords && CredNexaAuth.DOC_TYPES) {
+                    docListHtml = '<div style="margin-bottom:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' +
+                      CredNexaAuth.DOC_TYPES.map(function (dt) {
+                        var rec = a.docRecords[dt.key];
+                        var st = rec ? rec.reviewStatus : "NOT_UPLOADED";
+                        var stLabel = st === "UPLOADED" ? "Uploaded" : st === "VIEWED" ? "Viewed" : (st === "VERIFIED" || st === "SEED_VERIFIED") ? "Verified" : st === "REJECTED" ? "Rejected" : "Not uploaded";
+                        var stColor = st === "VERIFIED" || st === "SEED_VERIFIED" ? "#16a34a" : st === "REJECTED" ? "#dc2626" : st === "VIEWED" ? "#5b5bd6" : "#64748b";
+                        var reup = st === "REJECTED"
+                          ? '<div style="margin-top:4px;color:#dc2626;font-size:11px">Reason: ' + (rec.rejectionReason || "Rejected") + ' <input type="file" accept=".pdf,.jpg,.jpeg,.png" style="font-size:11px;margin-top:4px" onchange="reuploadRejectedDoc(\'' + a.id + '\', \'' + dt.key + '\', this)" /></div>'
+                          : '';
+                        return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:11.5px"><div style="display:flex;justify-content:space-between;gap:8px"><strong>' + dt.label + '</strong><span style="font-weight:700;color:' + stColor + '">' + stLabel + '</span></div><div style="color:#64748b;font-size:11px">' + (rec && rec.fileName ? rec.fileName : "No file") + '</div>' + reup + '</div>';
+                      }).join("") + '</div>';
+                  }
+
+                  var detailNote = "";
+                  if (a.stage === "Approved" && a.approvedTerms) {
+                    detailNote = '<div style="background:#dcfce7;color:#166534;padding:10px 12px;border-radius:10px;font-size:12px"><strong>Approved Offer:</strong> ' + fmt(a.approvedTerms.amount) + ' @ ' + a.approvedTerms.rate + '% p.a. (' + a.approvedTerms.tenureMonths + ' months) · EMI ' + fmt(a.approvedTerms.emi) + ' · Total ' + fmt(a.approvedTerms.totalRepayment) + (a.approvedTerms.decisionReason ? '<br/>Note: ' + a.approvedTerms.decisionReason : '') + '</div>';
+                  } else if (a.stage === "Rejected") {
+                    detailNote = '<div style="background:#fee2e2;color:#b91c1c;padding:10px 12px;border-radius:10px;font-size:12px"><strong>Rejected:</strong> ' + (a.rejectionReason || "Did not meet underwriting requirements.") + ' <button class="link-btn" onclick="event.stopPropagation();switchView(\'apply\')">Reapply</button></div>';
+                  } else if (a.stage === "Withdrawn by lender") {
+                    detailNote = '<div style="background:#fee2e2;color:#b91c1c;padding:10px 12px;border-radius:10px;font-size:12px"><strong>Withdrawn by lender</strong>' + (a.withdrawnAt ? ' on ' + String(a.withdrawnAt).slice(0, 10) : '') + '.</div>';
+                  } else if (a.stage === "More Info Requested") {
+                    detailNote = '<div style="background:#fef9c3;color:#854d0e;padding:10px 12px;border-radius:10px;font-size:12px"><strong>More Info Requested:</strong> ' + (a.requestedDocumentsNote || "Please upload requested documents.") + '</div>';
+                  }
+
+                  rowHtml += '<tr><td colspan="7" style="background:#f8fafc;padding:14px">' + timelineHtml + docListHtml + detailNote + '</td></tr>';
+                }
+                return rowHtml;
+              }).join("")
+            : '<tr><td colspan="7" style="color:#64748b;text-align:center;padding:24px">No applications yet. <button class="link-btn" onclick="switchView(\'apply\')">Apply New Loan</button></td></tr>';
+        }
+      }
+      try { renderTables(); } catch (err) { console.error("renderTables error:", err); }
+      syncBackendBorrowerData();
+      setInterval(syncBackendBorrowerData, 10000);
+
+      // Poll every 5s and listen to cross-tab storage updates
+      setInterval(renderTables, 5000);
+      window.addEventListener("storage", function () { renderTables(); });
+
+      window.openPrimaryLoanDetails = function () {
+        switchView("loans");
+        if (primaryLoan) showToast("Viewing loan " + primaryLoan.id);
+      };
+      window.openHistoryForMonth = function (m) {
+        switchView("history");
+        showToast("Showing payment history (" + m + ")");
+      };
+
+      document.getElementById("quickPayBtn").addEventListener("click", function () {
+        if (primaryLoan) {
+          var sel = document.getElementById("payLoanSelect");
+          if (sel) sel.value = primaryLoan.id;
+          var amt = document.getElementById("payAmount");
+          if (amt) amt.value = parseMoney(primaryLoan.emi);
+        }
+        switchView("pay");
+      });
+      document.getElementById("quickRepayChangeBtn").addEventListener("click", function () {
+        if (primaryLoan) {
+          var cSel = document.getElementById("changeLoanId");
+          if (cSel) cSel.value = primaryLoan.id;
+        }
+        switchView("repayment-change");
+      });
+
+      // Mobile drawer & profile dropdown
+      document.getElementById("menuToggle").addEventListener("click", function () {
+        document.getElementById("sidebar").classList.toggle("open");
+        document.getElementById("mobileOverlay").classList.toggle("open");
+      });
+      document.getElementById("mobileOverlay").addEventListener("click", function () {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("mobileOverlay").classList.remove("open");
+      });
+
+      var userMenuBtn = document.getElementById("userMenuBtn");
+      var userDropdown = document.getElementById("userDropdown");
+      userMenuBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        userDropdown.classList.toggle("open");
+      });
+      document.addEventListener("click", function () {
+        userDropdown.classList.remove("open");
+      });
+
+      // Toast helper
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(function () { t.classList.remove("show"); }, 2800);
+      }
+
+      var notifPanel = document.getElementById("notificationsPanel");
+      document.getElementById("bellBtn").addEventListener("click", function (e) {
+        e.stopPropagation();
+        var listEl = document.getElementById("notificationsList");
+        var notifs = CredNexaAuth.getBorrowerNotifications ? CredNexaAuth.getBorrowerNotifications(session.id, session.email) : [];
+        if (listEl) {
+          listEl.innerHTML = notifs.length
+            ? notifs.map(function (n) {
+                return '<button type="button" class="dropdown-item" style="text-align:left;padding:8px;border-radius:8px;width:100%" onclick="notifPanel.classList.remove(\'open\');switchView(\'' + n.view + '\')"><strong style="font-size:12.5px;display:block">' + n.title + '</strong><span style="font-size:11.5px;color:#64748b">' + n.message + '</span></button>';
+              }).join("")
+            : '<div style="padding:12px;text-align:center;color:#64748b;font-size:12px">No new notifications.</div>';
+        }
+        notifPanel.classList.toggle("open");
+      });
+      document.addEventListener("click", function () { if (notifPanel) notifPanel.classList.remove("open"); });
+
+      // EMI calculation helper
+      function calcEmi(p, annualRate, months) {
+        var r = annualRate / 12 / 100;
+        if (!r) return Math.round(p / months);
+        return Math.round((p * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1));
+      }
+
+      function updateApplyPreview() {
+        var p = Number(document.getElementById("loanAmountInput").value) || 50000;
+        var m = Number(document.getElementById("loanTenureInput").value) || 12;
+        var emi = calcEmi(p, 12, m);
+        document.getElementById("applyEmiPreview").textContent = fmt(emi);
+        document.getElementById("applyTotalPreview").textContent = fmt(emi * m);
+      }
+      document.getElementById("loanAmountInput").addEventListener("input", updateApplyPreview);
+      document.getElementById("loanTenureInput").addEventListener("change", updateApplyPreview);
+      updateApplyPreview();
+
+      // 5-Step pills
+      document.querySelectorAll("#applyStepList .step-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          document.querySelectorAll("#applyStepList .step-pill").forEach(function (x) { x.classList.remove("active"); });
+          pill.classList.add("active");
+        });
+      });
+
+      // Real IndexedDB Document Uploads (max 2 MB, PDF/JPG/PNG)
+      var DRAFT_KEY = "crednexa_draft_" + session.id;
+      var uploadedDocRecords = {};
+      try {
+        var savedDraft = localStorage.getItem(DRAFT_KEY);
+        if (savedDraft) {
+          var parsedDraft = JSON.parse(savedDraft);
+          if (parsedDraft && typeof parsedDraft === "object") {
+            uploadedDocRecords = parsedDraft;
+          }
+        }
+      } catch (e) {}
+
+      function refreshDocUi(docType) {
+        var rec = uploadedDocRecords[docType];
+        var lbl = document.getElementById("docLbl-" + docType);
+        var badge = document.getElementById("docBadge-" + docType);
+        var btn = document.getElementById("docBtn-" + docType);
+        var rem = document.getElementById("docRem-" + docType);
+        if (!lbl || !badge || !btn || !rem) return;
+        if (rec) {
+          lbl.textContent = rec.fileName + " (" + CredNexaAuth.formatFileSize(rec.sizeBytes) + ")";
+          badge.style.display = "inline-flex";
+          btn.classList.add("uploaded");
+          btn.textContent = "Replace";
+          rem.style.display = "inline-block";
+        } else {
+          lbl.textContent = "Drag and drop file here or click Upload (PDF, JPG, PNG max 2 MB)";
+          badge.style.display = "none";
+          btn.classList.remove("uploaded");
+          btn.textContent = "↑ Upload";
+          rem.style.display = "none";
+        }
+      }
+
+      function refreshSubmitState() {
+        var missing = [];
+        CredNexaAuth.DOC_TYPES.forEach(function (d) {
+          if (!uploadedDocRecords[d.key]) missing.push(d.label);
+        });
+        var c1 = document.getElementById("agreeAccurate").checked;
+        var c2 = document.getElementById("agreePrivacy").checked;
+        var btn = document.getElementById("submitLoanBtn");
+        var msgEl = document.getElementById("applyMissingDocsMsg");
+        var isDeactivated = CredNexaAuth.isCustomerDeactivated ? CredNexaAuth.isCustomerDeactivated(session.id, session.email) : false;
+        var ready = !isDeactivated && missing.length === 0 && c1 && c2;
+        btn.disabled = !ready;
+        btn.style.opacity = ready ? "1" : "0.5";
+        btn.style.cursor = ready ? "pointer" : "not-allowed";
+        if (isDeactivated) {
+          msgEl.textContent = "Your account is on hold. Please contact support.";
+        } else if (missing.length > 0) {
+          msgEl.textContent = "Missing required documents: " + missing.join(", ");
+        } else if (!c1 || !c2) {
+          msgEl.textContent = "Please accept both Consent & Declaration checkboxes to submit.";
+        } else {
+          msgEl.textContent = "";
+        }
+      }
+
+      async function processDocUpload(docType, file) {
+        var errEl = document.getElementById("docErr-" + docType);
+        var check = CredNexaAuth.validateDocumentFile(file);
+        if (!check.ok) {
+          if (errEl) { errEl.textContent = check.error; errEl.style.display = "block"; }
+          showToast(check.error);
+          return;
+        }
+        if (errEl) { errEl.textContent = ""; errEl.style.display = "none"; }
+
+        var blobKey = "doc_" + session.id + "_" + docType + "_" + Date.now();
+        try {
+          await CredNexaAuth.saveFileBlob(blobKey, file);
+        } catch (err) {
+          var eMsg = "Could not save file in IndexedDB.";
+          if (errEl) { errEl.textContent = eMsg; errEl.style.display = "block"; }
+          showToast(eMsg);
+          return;
+        }
+
+        var dtMeta = CredNexaAuth.DOC_TYPES.find(function (d) { return d.key === docType; });
+        uploadedDocRecords[docType] = {
+          type: docType,
+          label: dtMeta ? dtMeta.label : docType,
+          detail: dtMeta ? dtMeta.detail : docType,
+          fileName: file.name,
+          mimeType: file.type,
+          sizeBytes: file.size,
+          blobKey: blobKey,
+          uploadedAt: new Date().toISOString().slice(0, 10),
+          reviewStatus: "UPLOADED",
+          viewedAt: null,
+          verifiedAt: null,
+          rejectionReason: ""
+        };
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(uploadedDocRecords)); } catch (e) {}
+        refreshDocUi(docType);
+        refreshSubmitState();
+        showToast("Uploaded " + file.name);
+      }
+
+      window.handleDocFileInput = function (docType, input) {
+        var file = input.files && input.files[0];
+        if (file) processDocUpload(docType, file);
+        input.value = "";
+      };
+
+      window.handleDocDragOver = function (e, el) {
+        e.preventDefault();
+        el.style.borderColor = "#5b5bd6";
+        el.style.background = "#eeeeff";
+      };
+      window.handleDocDragLeave = function (el) {
+        el.style.borderColor = "";
+        el.style.background = "";
+      };
+      window.handleDocDrop = function (e, docType, el) {
+        e.preventDefault();
+        el.style.borderColor = "";
+        el.style.background = "";
+        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) processDocUpload(docType, file);
+      };
+
+      window.removeDocUpload = function (docType) {
+        var rec = uploadedDocRecords[docType];
+        if (rec && rec.blobKey && CredNexaAuth.deleteFileBlob) {
+          CredNexaAuth.deleteFileBlob(rec.blobKey);
+        }
+        delete uploadedDocRecords[docType];
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(uploadedDocRecords)); } catch (e) {}
+        var errEl = document.getElementById("docErr-" + docType);
+        if (errEl) { errEl.textContent = ""; errEl.style.display = "none"; }
+        refreshDocUi(docType);
+        refreshSubmitState();
+        showToast("Document removed");
+      };
+
+      window.reuploadRejectedDoc = async function (appId, docType, input) {
+        var file = input.files && input.files[0];
+        if (!file) return;
+        var check = CredNexaAuth.validateDocumentFile(file);
+        if (!check.ok) { showToast(check.error); input.value = ""; return; }
+        var blobKey = "doc_" + session.id + "_" + docType + "_" + Date.now();
+        await CredNexaAuth.saveFileBlob(blobKey, file);
+        var dtMeta = CredNexaAuth.DOC_TYPES.find(function (d) { return d.key === docType; });
+        CredNexaAuth.replaceRejectedDocument(appId, docType, {
+          type: docType,
+          label: dtMeta ? dtMeta.label : docType,
+          detail: dtMeta ? dtMeta.detail : docType,
+          fileName: file.name,
+          mimeType: file.type,
+          sizeBytes: file.size,
+          blobKey: blobKey,
+          uploadedAt: new Date().toISOString().slice(0, 10),
+          reviewStatus: "UPLOADED",
+          viewedAt: null,
+          verifiedAt: null,
+          rejectionReason: ""
+        });
+        renderTables();
+        showToast("Re-uploaded " + file.name + " for review!");
+      };
+
+      CredNexaAuth.DOC_TYPES.forEach(function (d) { refreshDocUi(d.key); });
+      document.getElementById("agreeAccurate").addEventListener("change", refreshSubmitState);
+      document.getElementById("agreePrivacy").addEventListener("change", refreshSubmitState);
+      refreshSubmitState();
+
+      document.getElementById("saveDraftBtn").addEventListener("click", function () {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(uploadedDocRecords));
+          var draftApp = {
+            id: "DRAFT-" + String(session.id || "001").slice(-4),
+            applicant: document.getElementById("appFullName").value || session.name,
+            loanType: document.getElementById("loanTypeInput").value || "Personal Loan",
+            amount: Number(document.getElementById("loanAmountInput").value) || 50000,
+            tenureMonths: Number(document.getElementById("loanTenureInput").value) || 12,
+            lender: "Crescent Lending",
+            stage: "Draft",
+            submittedAt: new Date().toISOString().slice(0, 10)
+          };
+          localStorage.setItem(DRAFT_KEY + "_app", JSON.stringify(draftApp));
+        } catch (e) {}
+        renderTables();
+        showToast("Application draft and uploaded documents saved");
+      });
+
+      // Profile & Settings Logic
+      var profEditing = false;
+      var profModal = document.getElementById("profileActionModal");
+      var profModalTitle = document.getElementById("profModalTitle");
+      var profModalBody = document.getElementById("profModalBody");
+      function closeProfModal() { profModal.classList.remove("open"); }
+      document.getElementById("closeProfModalBtn").addEventListener("click", closeProfModal);
+      profModal.addEventListener("click", function (e) { if (e.target === profModal) closeProfModal(); });
+
+      var stateSel = document.getElementById("profState");
+      if (stateSel && CredNexaAuth.INDIAN_STATES) {
+        stateSel.innerHTML = CredNexaAuth.INDIAN_STATES.map(function (st) {
+          return '<option value="' + st + '">' + st + '</option>';
+        }).join("");
+      }
+
+      function renderProfileSection() {
+        if (!CredNexaAuth.getBorrowerProfile) return;
+        var p = CredNexaAuth.getBorrowerProfile(session.id, session.email, session.name);
+        document.getElementById("profAvatarCircle").textContent = (p.name || "B").charAt(0).toUpperCase();
+        document.getElementById("profSummaryName").textContent = p.name;
+        document.getElementById("profBorrowerId").textContent = "Borrower ID: " + p.borrowerId;
+        document.getElementById("profSummaryEmailBadge").style.display = p.emailVerified ? "inline-flex" : "none";
+
+        document.getElementById("profName").value = p.name;
+        document.getElementById("profEmail").value = profEditing ? p.email : CredNexaAuth.maskEmail(p.email);
+        document.getElementById("profMobile").value = profEditing ? p.mobile : CredNexaAuth.maskMobile(p.mobile);
+        document.getElementById("profDob").value = p.dob || (profEditing ? "" : "Not provided");
+        document.getElementById("profAddress").value = p.address || (profEditing ? "" : "Not provided");
+        document.getElementById("profCity").value = p.city || "";
+        document.getElementById("profState").value = p.state || "Tamil Nadu";
+        document.getElementById("profPin").value = p.pinCode || "";
+
+        ["profName", "profEmail", "profMobile", "profDob", "profAddress", "profCity"].forEach(function (id) {
+          document.getElementById(id).readOnly = !profEditing;
+        });
+        document.getElementById("profState").disabled = !profEditing;
+        document.getElementById("profPinWrap").style.display = profEditing ? "grid" : "none";
+        document.getElementById("profIdentityNote").style.display = profEditing ? "block" : "none";
+        document.getElementById("cancelProfileEditBtn").style.display = profEditing ? "inline-flex" : "none";
+
+        var mobBadge = document.getElementById("profMobileVerBadge");
+        mobBadge.textContent = p.mobileVerified ? "Verified" : "Pending";
+        mobBadge.className = "badge " + (p.mobileVerified ? "badge-green" : "badge-amber");
+        document.getElementById("verifyMobileBtn").style.display = p.mobileVerified ? "none" : "inline-flex";
+
+        var kycBadge = document.getElementById("profKycBadge");
+        kycBadge.textContent = p.kycStatus;
+        kycBadge.className = "badge " + (p.kycStatus === "Verified" ? "badge-green" : p.kycStatus === "Rejected" ? "badge-amber" : "badge-amber");
+
+        var bankBadge = document.getElementById("profBankBadge");
+        var bankSub = document.getElementById("profBankSub");
+        if (p.bankAccount) {
+          bankBadge.textContent = p.bankAccount.maskedNumber;
+          bankBadge.className = "badge badge-green";
+          bankSub.textContent = p.bankAccount.bankName + " · IFSC " + p.bankAccount.ifsc;
+        } else {
+          bankBadge.textContent = "Not linked";
+          bankBadge.className = "badge badge-amber";
+        }
+
+        document.getElementById("twoStepBtn").textContent = p.twoStepEnabled ? "Disable" : "Enable";
+        document.getElementById("twoStepStatusText").textContent = p.twoStepEnabled ? "Two-step verification is active." : "Add an extra layer of security to your account.";
+        document.getElementById("prefLangSelect").value = p.preferences.language || "English";
+        document.getElementById("prefEmiToggle").checked = Boolean(p.preferences.emiReminders);
+        document.getElementById("prefEmailToggle").checked = Boolean(p.preferences.emailNotifications);
+        document.getElementById("prefSmsToggle").checked = Boolean(p.preferences.smsNotifications);
+      }
+
+      document.getElementById("editProfileBtn").addEventListener("click", function () {
+        profEditing = !profEditing;
+        renderProfileSection();
+      });
+      document.getElementById("cancelProfileEditBtn").addEventListener("click", function () {
+        profEditing = false;
+        renderProfileSection();
+      });
+      document.getElementById("personalInfoForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!profEditing) { profEditing = true; renderProfileSection(); return; }
+        var res = CredNexaAuth.saveBorrowerProfile(session.id, session.email, {
+          name: document.getElementById("profName").value,
+          email: document.getElementById("profEmail").value,
+          mobile: document.getElementById("profMobile").value,
+          dob: document.getElementById("profDob").value,
+          address: document.getElementById("profAddress").value,
+          city: document.getElementById("profCity").value,
+          state: document.getElementById("profState").value,
+          pinCode: document.getElementById("profPin").value
+        });
+        if (!res.ok) { showToast(res.error); return; }
+        profEditing = false;
+        renderProfileSection();
+        showToast(res.identityChanged ? "Profile saved! Identity changes may require verification." : "Profile saved successfully!");
+      });
+
+      document.getElementById("verifyMobileBtn").addEventListener("click", function () {
+        profModalTitle.textContent = "Verify Mobile Number";
+        profModalBody.innerHTML = '<p style="color:#64748b;margin-bottom:10px">Enter the 6-digit OTP sent to your mobile.</p><input id="mobOtpInp" type="text" maxlength="6" placeholder="123456" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:9px;margin-bottom:12px"/><div style="display:flex;justify-content:space-between"><button type="button" class="link-btn" onclick="showToast(\'OTP resent!\')">Resend OTP</button><button type="button" class="btn-primary" id="confirmMobOtpBtn">Verify</button></div>';
+        profModal.classList.add("open");
+        document.getElementById("confirmMobOtpBtn").onclick = function () {
+          var r = CredNexaAuth.verifyBorrowerMobileOtp(session.id, session.email, document.getElementById("mobOtpInp").value);
+          if (!r.ok) { showToast(r.error); return; }
+          closeProfModal();
+          renderProfileSection();
+          showToast("Mobile number verified!");
+        };
+      });
+
+      document.getElementById("completeKycBtn").addEventListener("click", function () {
+        switchView("apply");
+        showToast("Upload your 4 KYC documents to complete verification.");
+      });
+
+      document.getElementById("addBankBtn").addEventListener("click", function () {
+        profModalTitle.textContent = "Link Bank Account";
+        profModalBody.innerHTML = '<div class="field" style="gap:10px">' +
+          '<input id="bkHolder" type="text" placeholder="Account Holder Name" value="' + session.name + '" />' +
+          '<input id="bkName" type="text" placeholder="Bank Name (e.g. HDFC Bank)" />' +
+          '<input id="bkAcct" type="text" placeholder="Account Number" />' +
+          '<input id="bkIfsc" type="text" placeholder="IFSC Code (e.g. HDFC0001234)" />' +
+          '<button type="button" class="btn-primary" id="saveBankModalBtn">Save Bank Account</button></div>';
+        profModal.classList.add("open");
+        document.getElementById("saveBankModalBtn").onclick = function () {
+          var r = CredNexaAuth.saveBorrowerBankAccount(session.id, session.email, {
+            holderName: document.getElementById("bkHolder").value,
+            bankName: document.getElementById("bkName").value,
+            accountNumber: document.getElementById("bkAcct").value,
+            ifsc: document.getElementById("bkIfsc").value
+          });
+          if (!r.ok) { showToast(r.error); return; }
+          closeProfModal();
+          renderProfileSection();
+          showToast("Bank account linked (" + r.profile.bankAccount.maskedNumber + ")");
+        };
+      });
+
+      document.getElementById("changePwdBtn").addEventListener("click", function () {
+        profModalTitle.textContent = "Change Password";
+        profModalBody.innerHTML = '<div class="field" style="gap:10px">' +
+          '<input id="pwdCur" type="password" placeholder="Current Password" />' +
+          '<input id="pwdNew" type="password" placeholder="New Password (min 12 chars)" />' +
+          '<input id="pwdCon" type="password" placeholder="Confirm New Password" />' +
+          '<button type="button" class="btn-primary" id="savePwdModalBtn">Update Password</button></div>';
+        profModal.classList.add("open");
+        document.getElementById("savePwdModalBtn").onclick = function () {
+          var r = CredNexaAuth.changeBorrowerPassword(document.getElementById("pwdCur").value, document.getElementById("pwdNew").value, document.getElementById("pwdCon").value);
+          if (!r.ok) { showToast(r.error); return; }
+          closeProfModal();
+          showToast("Password updated successfully!");
+        };
+      });
+
+      document.getElementById("twoStepBtn").addEventListener("click", function () {
+        profModalTitle.textContent = "Two-Step Verification";
+        profModalBody.innerHTML = '<p style="color:#64748b;margin-bottom:10px">Enter 6-digit OTP to confirm change.</p><input id="tsOtpInp" type="text" maxlength="6" placeholder="123456" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:9px;margin-bottom:12px"/><button type="button" class="btn-primary" id="confirmTsBtn">Confirm</button>';
+        profModal.classList.add("open");
+        document.getElementById("confirmTsBtn").onclick = function () {
+          var r = CredNexaAuth.toggleBorrowerTwoStep(session.id, session.email, document.getElementById("tsOtpInp").value);
+          if (!r.ok) { showToast(r.error); return; }
+          closeProfModal();
+          renderProfileSection();
+          showToast(r.twoStepEnabled ? "Two-step verification enabled." : "Two-step verification disabled.");
+        };
+      });
+
+      document.getElementById("viewSessionsBtn").addEventListener("click", function () {
+        var p = CredNexaAuth.getBorrowerProfile(session.id, session.email, session.name);
+        profModalTitle.textContent = "Active Sessions";
+        profModalBody.innerHTML = (p.sessions || []).map(function (s) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef0f8"><div><strong>' + s.device + '</strong><div style="font-size:11.5px;color:#64748b">' + s.location + ' · ' + s.lastActive + '</div></div>' + (s.current ? '<span class="badge badge-green">This device</span>' : '<button type="button" class="link-btn" style="color:#dc2626" onclick="CredNexaAuth.revokeBorrowerSession(\'' + session.id + '\',\'' + session.email + '\',\'' + s.id + '\');document.getElementById(\'viewSessionsBtn\').click()">Sign out</button>') + '</div>';
+        }).join("");
+        profModal.classList.add("open");
+      });
+
+      function savePrefsNow() {
+        CredNexaAuth.saveBorrowerPreferences(session.id, session.email, {
+          language: document.getElementById("prefLangSelect").value,
+          emiReminders: document.getElementById("prefEmiToggle").checked,
+          emailNotifications: document.getElementById("prefEmailToggle").checked,
+          smsNotifications: document.getElementById("prefSmsToggle").checked
+        });
+        var tag = document.getElementById("prefSavedTag");
+        if (tag) { tag.style.display = "inline"; setTimeout(function () { tag.style.display = "none"; }, 1800); }
+        showToast("Preferences saved");
+      }
+      ["prefLangSelect", "prefEmiToggle", "prefEmailToggle", "prefSmsToggle"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", savePrefsNow);
+      });
+
+      document.getElementById("manageConsentBtn").addEventListener("click", function () {
+        var p = CredNexaAuth.getBorrowerProfile(session.id, session.email, session.name);
+        profModalTitle.textContent = "Manage Data Consents";
+        profModalBody.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' +
+          '<label style="display:flex;justify-content:space-between"><span>Data sharing with lender (Required)</span><input type="checkbox" id="cData" ' + (p.consents.dataSharing ? 'checked' : '') + ' /></label>' +
+          '<label style="display:flex;justify-content:space-between"><span>Credit bureau checks (Required)</span><input type="checkbox" id="cBureau" ' + (p.consents.creditBureau ? 'checked' : '') + ' /></label>' +
+          '<label style="display:flex;justify-content:space-between"><span>Marketing communications</span><input type="checkbox" id="cMkt" ' + (p.consents.marketing ? 'checked' : '') + ' /></label>' +
+          '<button type="button" class="btn-primary" id="saveConsentBtn">Save Consents</button></div>';
+        profModal.classList.add("open");
+        document.getElementById("saveConsentBtn").onclick = function () {
+          var d = document.getElementById("cData").checked;
+          var b = document.getElementById("cBureau").checked;
+          if (!d || !b) showToast("Warning: Withdrawing a required consent means loans cannot continue.");
+          CredNexaAuth.saveBorrowerConsents(session.id, session.email, { dataSharing: d, creditBureau: b, marketing: document.getElementById("cMkt").checked });
+          closeProfModal();
+          showToast("Consent preferences updated.");
+        };
+      });
+
+      document.getElementById("requestClosureBtn").addEventListener("click", function () {
+        var r = CredNexaAuth.requestBorrowerAccountClosure(session.id, session.email);
+        if (!r.ok) {
+          profModalTitle.textContent = "Account Closure Blocked";
+          profModalBody.innerHTML = '<p style="color:#dc2626;margin-bottom:8px">' + r.error + '</p><ul style="padding-left:18px;color:#475569">' + (r.loans || []).map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul>';
+          profModal.classList.add("open");
+          showToast(r.error);
+          return;
+        }
+        showToast("Account closure request " + r.closureRequest.id + " submitted.");
+      });
+
+      document.getElementById("profLogoutBtn").addEventListener("click", function () {
+        document.getElementById("logoutModal").classList.add("open");
+      });
+
+      renderProfileSection();
+
+      function updateCalc() {
+        var p = Number(document.getElementById("calcPrincipal").value) || 50000;
+        var r = Number(document.getElementById("calcRate").value) || 12;
+        var m = Number(document.getElementById("calcTenure").value) || 12;
+        document.getElementById("calcResult").textContent = fmt(calcEmi(p, r, m));
+      }
+      ["calcPrincipal", "calcRate", "calcTenure"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", updateCalc);
+      });
+
+      // Form submissions
+      document.getElementById("applyLoanForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (CredNexaAuth.isCustomerDeactivated && CredNexaAuth.isCustomerDeactivated(session.id, session.email)) {
+          showToast("Your account is on hold. Please contact support.");
+          return;
+        }
+        if (!document.getElementById("agreeAccurate").checked || !document.getElementById("agreePrivacy").checked) {
+          showToast("Please accept both Consent & Declaration checkboxes.");
+          return;
+        }
+        var docList = CredNexaAuth.DOC_TYPES.map(function (d) {
+          return uploadedDocRecords[d.key] ? uploadedDocRecords[d.key].fileName : "";
+        }).filter(Boolean);
+        var appPayload = {
+          userId: session.id,
+          fullName: document.getElementById("appFullName").value,
+          email: session.email || document.getElementById("appEmail").value,
+          mobile: document.getElementById("appMobile").value,
+          dob: document.getElementById("appDob").value,
+          employment: document.getElementById("appEmpType").value,
+          monthlyIncome: document.getElementById("loanIncomeInput").value,
+          city: document.getElementById("appCity").value,
+          loanType: document.getElementById("loanTypeInput").value,
+          amount: document.getElementById("loanAmountInput").value,
+          tenureMonths: document.getElementById("loanTenureInput").value,
+          purpose: document.getElementById("loanPurposeInput").value,
+          frequency: document.getElementById("loanFreqInput").value,
+          documents: docList,
+          docRecords: JSON.parse(JSON.stringify(uploadedDocRecords))
+        };
+        var apiAppId = null;
+        if (CredNexaAuth.apiLendingRequest) {
+          var apiRes = await CredNexaAuth.apiLendingRequest("/borrower/applications", "POST", appPayload);
+          if (apiRes && apiRes.ok && apiRes.data && apiRes.data.application) {
+            apiAppId = apiRes.data.application.id;
+            appPayload.id = apiAppId;
+          }
+        }
+        var created = CredNexaAuth.submitLoanApplication(appPayload);
+        try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY + "_app"); } catch (err) {}
+        uploadedDocRecords = {};
+        CredNexaAuth.DOC_TYPES.forEach(function (d) { refreshDocUi(d.key); });
+        refreshSubmitState();
+        expandedAppId = apiAppId || created.id;
+        await syncBackendBorrowerData();
+        renderTables();
+        showToast("Application " + (apiAppId || created.id) + " submitted & synced with Lender!");
+        switchView("status");
+      });
+
+      document.getElementById("makePaymentForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!primaryLoan) { showToast("No active loan selected."); return; }
+        var amt = Number(document.getElementById("payAmount").value) || portfolio.summary.nextEmi;
+        var method = document.getElementById("payMethod").value;
+        var receipt = "QR-" + Math.floor(10000 + Math.random() * 89999);
+        if (CredNexaAuth.apiLendingRequest) {
+          var payRes = await CredNexaAuth.apiLendingRequest("/borrower/payments", "POST", {
+            loanId: primaryLoan.id,
+            amount: amt,
+            method: method,
+            idempotencyKey: "BRW-" + primaryLoan.id + "-" + Date.now()
+          });
+          if (payRes && payRes.ok && payRes.data && payRes.data.payment) {
+            receipt = payRes.data.payment.receipt || receipt;
+          }
+        }
+        portfolio.payments.unshift({
+          receipt: receipt,
+          date: "Today",
+          loanId: primaryLoan.id,
+          amount: amt,
+          method: method,
+          status: "Paid"
+        });
+        await syncBackendBorrowerData();
+        renderTables();
+        showToast("Payment of " + fmt(amt) + " successful (" + receipt + ")");
+        switchView("history");
+      });
+
+      window.cancelMyRepayReq = function (reqId) {
+        var res = CredNexaAuth.cancelRepaymentRequest(reqId, session.id, session.email);
+        if (!res.ok) { showToast(res.error); return; }
+        renderTables();
+        showToast("Repayment request " + reqId + " cancelled.");
+      };
+
+      document.getElementById("changeType").addEventListener("change", function () {
+        var wrap = document.getElementById("changeAmountWrap");
+        if (wrap) wrap.style.display = this.value === "Part Prepayment" ? "flex" : "none";
+      });
+
+      document.getElementById("repaymentChangeForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var loanId = document.getElementById("changeLoanId").value;
+        if (!loanId) { showToast("No active loan selected."); return; }
+        var rType = document.getElementById("changeType").value;
+        var reqPayload = {
+          loanId: loanId,
+          borrowerId: session.id,
+          customer: session.name,
+          email: session.email,
+          requestType: rType,
+          requestedAmount: rType === "Part Prepayment" ? document.getElementById("changeAmount").value : 0,
+          requestedDate: document.getElementById("changeDate").value,
+          reason: document.getElementById("changeReason").value
+        };
+        var apiReqId = null;
+        if (CredNexaAuth.apiLendingRequest) {
+          var apiRes = await CredNexaAuth.apiLendingRequest("/borrower/repayment-requests", "POST", reqPayload);
+          if (apiRes && apiRes.ok && apiRes.data && apiRes.data.request) {
+            apiReqId = apiRes.data.request.id;
+          }
+        }
+        var res = CredNexaAuth.createRepaymentRequest(reqPayload);
+        if (!res.ok && !apiReqId) { showToast(res.error); return; }
+        e.target.reset();
+        await syncBackendBorrowerData();
+        renderTables();
+        showToast("Repayment request " + (apiReqId || res.request.id) + " sent to your lender.");
+      });
+
+      document.getElementById("complaintForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        showToast("Support ticket created. Our team will respond shortly.");
+        e.target.reset();
+        switchView("overview");
+      });
+
+      // AI Assistant & Downloads
+      window.askAi = function (q) {
+        var box = document.getElementById("aiReplyBox");
+        if (q.indexOf("next EMI") !== -1) {
+          box.textContent = "Your next EMI is " + fmt(portfolio.summary.nextEmi) + ", due on " + portfolio.summary.nextDueDate + ".";
+        } else if (q.indexOf("balance") !== -1) {
+          box.textContent = "Your current outstanding principal balance is " + fmt(portfolio.summary.outstanding) + " across " + portfolio.summary.activeLoans + " active loan(s).";
+        } else {
+          box.textContent = "Go to Payment History or Receipts & Documents from the left menu and click Download next to any verified receipt.";
+        }
+      };
+
+      window.downloadDoc = function (filename, content) {
+        var blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Downloaded " + filename);
+      };
+
+      // Logout modal
+      var logoutModal = document.getElementById("logoutModal");
+      function openLogout() { logoutModal.classList.add("open"); }
+      function closeLogout() { logoutModal.classList.remove("open"); }
+      document.getElementById("sidebarLogoutBtn").addEventListener("click", openLogout);
+      document.getElementById("topLogoutBtn").addEventListener("click", openLogout);
+      document.getElementById("cancelLogoutBtn").addEventListener("click", closeLogout);
+      document.getElementById("closeLogoutModal").addEventListener("click", closeLogout);
+      document.getElementById("confirmLogoutBtn").addEventListener("click", function () {
+        CredNexaAuth.logout();
+      });
+    })();
+  </script>
+</body>
+</html>

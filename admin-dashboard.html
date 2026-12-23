@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Admin Dashboard - CredNexa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="topbar-in">
+  <a href="index.html" class="brand">
+   <svg viewBox="0 0 256 256" fill="currentColor"><path d="M 128.005 191.173 C 128.448 156.208 156.93 128 192 128 L 192 64 L 128 64 C 128 99.346 99.346 128 64 128 L 64 192 L 128 192 Z M 192 256 L 64 256 C 28.654 256 0 227.346 0 192 L 0 64 L 64 64 L 64 0 L 192 0 C 227.346 0 256 28.654 256 64 L 256 192 L 192 192 Z"/></svg>
+   <span>CredNexa</span>
+   <span class="role-tag">Super Admin</span>
+  </a>
+  <div class="user-bar">
+   <div class="user-meta">
+    <strong id="userName">Super Admin</strong>
+    <span id="userEmail">admin@crednexa.demo</span>
+   </div>
+   <button class="btn-logout" type="button" onclick="CredNexaAuth.logout()">Log out</button>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="welcome-banner">
+  <div>
+   <h1>Welcome, <span id="heroName">Super Admin</span></h1>
+   <p>Manage provisioned staff roles, platform compliance, and lending operations.</p>
+  </div>
+  <span class="role-tag" id="bannerEmail"></span>
+ </div>
+
+ <div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Total Platform Users</div><div class="stat-val">1,284</div><div class="stat-sub">Borrowers &amp; Provisioned Staff</div></div>
+  <div class="stat-card"><div class="stat-label">Provisioned Staff</div><div class="stat-val">24</div><div class="stat-sub">Lenders, Agents, Admins</div></div>
+  <div class="stat-card"><div class="stat-label">System Health</div><div class="stat-val">99.9%</div><div class="stat-sub">All services operational</div></div>
+ </div>
+
+ <div class="panel" style="margin-bottom:20px">
+  <h2>New Borrower Loan Applications</h2>
+  <table>
+   <thead><tr><th>App ID</th><th>Customer Name</th><th>Email</th><th>Loan Type</th><th>Amount</th><th>Tenure</th><th>Stage</th></tr></thead>
+   <tbody id="adminAppsBody"></tbody>
+  </table>
+ </div>
+
+ <div class="panel" style="margin-bottom:20px">
+  <h2>Registered / New Borrowers</h2>
+  <table>
+   <thead><tr><th>Borrower ID</th><th>Name</th><th>City</th><th>Email</th><th>KYC Status</th><th>Joined</th></tr></thead>
+   <tbody id="adminBorrowersBody"></tbody>
+  </table>
+ </div>
+
+ <div class="panel" style="margin-bottom:20px">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+   <div>
+    <h2 style="margin:0">Manage Collection Agents</h2>
+    <p style="margin:4px 0 0;font-size:13px;color:#64748b">Create, assign, and manage Collection Agent accounts for /collection-agent/dashboard.</p>
+   </div>
+   <button type="button" id="toggleAddAgentBtn" class="role-tag" style="cursor:pointer;border:none;padding:9px 14px;font-weight:700">+ Add Collection Agent</button>
+  </div>
+
+  <!-- Add Collection Agent Form -->
+  <form id="addAgentForm" style="display:none;background:#f8f9ff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:18px">
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Agent ID (Auto)</label><input id="agId" type="text" readonly style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#eef2ff;font-weight:700" /></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Account Role</label><input type="text" value="Collection Agent" readonly style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#eef2ff" /></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Full Name *</label><input id="agName" type="text" placeholder="e.g. Karthik Nair" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" /></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Unique Email Address *</label><input id="agEmail" type="email" placeholder="agent.name@crednexa.demo" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" /></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Mobile Number *</label><input id="agMobile" type="tel" placeholder="+91 9876543210" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" /></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Assigned Area *</label><input id="agArea" type="text" placeholder="e.g. West (Mumbai / Pune)" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" /></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Assigned Lender *</label><select id="agLender" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px"><option>Crescent Lending</option><option>Northstar Finance</option><option>Horizon Finance</option></select></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Account Status *</label><select id="agStatus" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px"><option value="Active">Active</option><option value="Deactivated">Deactivated</option></select></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Initial Password (min 8 chars) *</label><input id="agPass" type="password" minlength="8" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" /></div>
+    <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Confirm Password *</label><input id="agConfirmPass" type="password" minlength="8" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" /></div>
+   </div>
+   <div id="agFormErr" style="color:#dc2626;font-size:12.5px;margin-top:8px;display:none"></div>
+   <div style="margin-top:12px;display:flex;gap:10px">
+    <button type="submit" class="role-tag" style="cursor:pointer;border:none;padding:9px 16px;font-weight:700">Create Collection Agent</button>
+    <button type="button" id="cancelAddAgentBtn" class="btn-logout" style="padding:8px 14px">Cancel</button>
+   </div>
+  </form>
+
+  <!-- Collection Agent List -->
+  <div style="overflow-x:auto">
+   <table>
+    <thead><tr><th>Agent ID</th><th>Full Name</th><th>Email</th><th>Mobile</th><th>Assigned Area</th><th>Assigned Lender</th><th>Customers</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="adminAgentsBody"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- Admin Agent Action Modal -->
+ <div id="adminAgentModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:100;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(15,23,42,0.2)">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h3 id="agModalTitle" style="margin:0;font-size:17px">Agent Action</h3>
+    <button type="button" onclick="closeAgModal()" style="border:none;background:transparent;font-size:18px;cursor:pointer">✕</button>
+   </div>
+   <div id="agModalBody" style="font-size:13px"></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>Provisioned Role Accounts</h2>
+  <table>
+   <thead><tr><th>Name</th><th>Email</th><th>Assigned Role</th><th>Provisioning</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><td><strong>Vikram Mehta</strong></td><td>lender@crednexa.demo</td><td>Lender</td><td>Authorized Invitation</td><td><span class="pill-status">Active</span></td></tr>
+    <tr><td><strong>Ananya Rao</strong></td><td>admin@crednexa.demo</td><td>Super Admin</td><td>System Provisioned</td><td><span class="pill-status">Active</span></td></tr>
+    <tr><td><strong>Rohan Verma</strong></td><td>agent@crednexa.demo</td><td>Collection Agent</td><td>Authorized Invitation</td><td><span class="pill-status">Active</span></td></tr>
+   </tbody>
+  </table>
+ </div>
+</main>
+
+<script src="src/services/authService.js"></script>
+<script>
+(async function () {
+ var session = CredNexaAuth.requireAuth(["super_admin"]);
+ if (!session) return;
+ document.getElementById("userName").textContent = session.name;
+ document.getElementById("heroName").textContent = session.name;
+ document.getElementById("userEmail").textContent = session.email;
+ document.getElementById("bannerEmail").textContent = session.email;
+
+ var apps = CredNexaAuth.getSharedApplications ? CredNexaAuth.getSharedApplications() : [];
+ var borrowers = CredNexaAuth.getSharedBorrowers ? CredNexaAuth.getSharedBorrowers() : [];
+
+ if (CredNexaAuth.apiLendingRequest) {
+  var rep = await CredNexaAuth.apiLendingRequest("/admin/reports", "GET");
+  if (rep && rep.ok && rep.data) {
+   if (Array.isArray(rep.data.applications) && rep.data.applications.length) {
+    apps = rep.data.applications.map(function (a) {
+     return { id: a.id, applicant: a.borrower_name, email: a.borrower_email, loanType: a.loan_type, amount: a.amount, tenureMonths: a.tenure_months, stage: a.stage };
+    });
+   }
+   if (Array.isArray(rep.data.borrowers) && rep.data.borrowers.length) {
+    borrowers = rep.data.borrowers.map(function (b) {
+     return { id: "USR-" + b.id, name: b.name, city: "-", email: b.email, kycStatus: b.status === "active" ? "Verified" : "Pending", joined: String(b.created_at || "").slice(0, 10) };
+    });
+   }
+  }
+ }
+
+ document.getElementById("adminAppsBody").innerHTML = apps.length
+  ? apps.map(function (a) {
+     return "<tr><td><strong>" + a.id + "</strong></td><td>" + a.applicant + "</td><td>" + (a.email || "-") + "</td><td>" + (a.loanType || "Personal Loan") + "</td><td>₹" + Number(a.amount || 0).toLocaleString("en-IN") + "</td><td>" + a.tenureMonths + " months</td><td><span class=\"pill-status\">" + a.stage + "</span></td></tr>";
+    }).join("")
+  : "<tr><td colspan=\"7\" style=\"color:#64748b\">No new borrower loan applications submitted yet.</td></tr>";
+
+ document.getElementById("adminBorrowersBody").innerHTML = borrowers.length
+  ? borrowers.map(function (b) {
+     return "<tr><td><strong>" + b.id + "</strong></td><td>" + b.name + "</td><td>" + (b.city || "-") + "</td><td>" + (b.email || "-") + "</td><td><span class=\"pill-status\">" + (b.kycStatus || "Pending") + "</span></td><td>" + (b.joined || "Today") + "</td></tr>";
+    }).join("")
+  : "<tr><td colspan=\"6\" style=\"color:#64748b\">No newly applied borrowers yet.</td></tr>";
+
+ // Manage Collection Agents Logic
+ var addAgentForm = document.getElementById("addAgentForm");
+ function renderAdminAgents() {
+  var agents = CredNexaAuth.getManagedAgents ? CredNexaAuth.getManagedAgents() : [];
+  document.getElementById("adminAgentsBody").innerHTML = agents.length
+   ? agents.map(function (a) {
+      var stCls = a.status === "Active" ? "pill-status" : "pill-status warn";
+      return "<tr>" +
+       "<td><strong>" + a.id + "</strong></td>" +
+       "<td><strong>" + a.name + "</strong></td>" +
+       "<td>" + a.email + "</td>" +
+       "<td>" + a.mobile + "</td>" +
+       "<td>" + a.area + "</td>" +
+       "<td>" + a.lender + "</td>" +
+       "<td>" + (a.assignedCustomers ? a.assignedCustomers.length : 0) + "</td>" +
+       "<td><span class=\"" + stCls + "\">" + a.status + "</span></td>" +
+       "<td style=\"display:flex;gap:6px;flex-wrap:wrap\">" +
+       "<button type=\"button\" class=\"role-tag\" style=\"border:none;cursor:pointer;padding:4px 8px;font-size:11px\" onclick=\"openEditAgent('" + a.id + "')\">Edit</button>" +
+       "<button type=\"button\" class=\"role-tag\" style=\"border:none;cursor:pointer;padding:4px 8px;font-size:11px\" onclick=\"openAssignCustomers('" + a.id + "')\">Assign Customers</button>" +
+       "<button type=\"button\" class=\"role-tag\" style=\"border:none;cursor:pointer;padding:4px 8px;font-size:11px\" onclick=\"openAssignLender('" + a.id + "')\">Assign Lender</button>" +
+       "<button type=\"button\" class=\"role-tag\" style=\"border:none;cursor:pointer;padding:4px 8px;font-size:11px\" onclick=\"toggleAgentStatus('" + a.id + "')\">" + (a.status === "Active" ? "Deactivate" : "Activate") + "</button>" +
+       "<button type=\"button\" class=\"role-tag\" style=\"border:none;cursor:pointer;padding:4px 8px;font-size:11px\" onclick=\"openResetAgentPwd('" + a.id + "')\">Reset Password</button>" +
+       "<button type=\"button\" class=\"role-tag\" style=\"border:none;cursor:pointer;padding:4px 8px;font-size:11px\" onclick=\"openAgentReport('" + a.id + "')\">Reports</button>" +
+       "</td></tr>";
+     }).join("")
+   : "<tr><td colspan=\"9\" style=\"color:#64748b\">No collection agents found.</td></tr>";
+ }
+ renderAdminAgents();
+
+ document.getElementById("toggleAddAgentBtn").addEventListener("click", function () {
+  var show = addAgentForm.style.display === "none";
+  addAgentForm.style.display = show ? "block" : "none";
+  if (show && CredNexaAuth.generateNextAgentId) {
+   document.getElementById("agId").value = CredNexaAuth.generateNextAgentId();
+  }
+ });
+ document.getElementById("cancelAddAgentBtn").addEventListener("click", function () {
+  addAgentForm.style.display = "none";
+ });
+ addAgentForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  var errEl = document.getElementById("agFormErr");
+  errEl.style.display = "none";
+  var res = CredNexaAuth.createManagedAgent({
+   name: document.getElementById("agName").value,
+   email: document.getElementById("agEmail").value,
+   mobile: document.getElementById("agMobile").value,
+   password: document.getElementById("agPass").value,
+   confirmPassword: document.getElementById("agConfirmPass").value,
+   area: document.getElementById("agArea").value,
+   lender: document.getElementById("agLender").value,
+   status: document.getElementById("agStatus").value
+  });
+  if (!res.ok) {
+   errEl.textContent = res.error;
+   errEl.style.display = "block";
+   return;
+  }
+  addAgentForm.reset();
+  addAgentForm.style.display = "none";
+  renderAdminAgents();
+ });
+
+ var agModal = document.getElementById("adminAgentModal");
+ window.closeAgModal = function () { agModal.style.display = "none"; };
+ function showAgModal(title, html) {
+  document.getElementById("agModalTitle").textContent = title;
+  document.getElementById("agModalBody").innerHTML = html;
+  agModal.style.display = "flex";
+ }
+
+ window.openEditAgent = function (id) {
+  var a = CredNexaAuth.getManagedAgents().find(function (x) { return x.id === id; });
+  if (!a) return;
+  showAgModal("Edit Agent " + a.id,
+   "<div style=\"display:grid;gap:10px\">" +
+   "<input id=\"edAgName\" value=\"" + a.name + "\" placeholder=\"Full Name\" style=\"padding:8px;border:1px solid #cbd5e1;border-radius:8px\" />" +
+   "<input id=\"edAgEmail\" value=\"" + a.email + "\" placeholder=\"Email\" style=\"padding:8px;border:1px solid #cbd5e1;border-radius:8px\" />" +
+   "<input id=\"edAgMob\" value=\"" + a.mobile + "\" placeholder=\"Mobile\" style=\"padding:8px;border:1px solid #cbd5e1;border-radius:8px\" />" +
+   "<input id=\"edAgArea\" value=\"" + a.area + "\" placeholder=\"Assigned Area\" style=\"padding:8px;border:1px solid #cbd5e1;border-radius:8px\" />" +
+   "<button type=\"button\" class=\"role-tag\" style=\"border:none;padding:9px;cursor:pointer;font-weight:700\" onclick=\"saveEditAgent('" + a.id + "')\">Save Changes</button>" +
+   "</div>");
+ };
+ window.saveEditAgent = function (id) {
+  var r = CredNexaAuth.updateManagedAgent(id, {
+   name: document.getElementById("edAgName").value,
+   email: document.getElementById("edAgEmail").value,
+   mobile: document.getElementById("edAgMob").value,
+   area: document.getElementById("edAgArea").value
+  });
+  if (!r.ok) { alert(r.error); return; }
+  closeAgModal();
+  renderAdminAgents();
+ };
+
+ window.openAssignCustomers = function (id) {
+  var a = CredNexaAuth.getManagedAgents().find(function (x) { return x.id === id; });
+  var custs = CredNexaAuth.getStoreCustomers ? CredNexaAuth.getStoreCustomers() : [];
+  if (!a) return;
+  var assigned = a.assignedCustomers || [];
+  showAgModal("Assign Customers to " + a.name,
+   "<div style=\"max-height:240px;overflow:auto;display:grid;gap:8px;margin-bottom:12px\">" +
+   custs.map(function (c) {
+    var chk = assigned.indexOf(c.id) !== -1 ? "checked" : "";
+    return "<label style=\"display:flex;align-items:center;gap:8px\"><input type=\"checkbox\" class=\"agCustChk\" value=\"" + c.id + "\" " + chk + " /> <strong>" + c.name + "</strong> (" + c.id + " · " + c.city + ")</label>";
+   }).join("") +
+   "</div><button type=\"button\" class=\"role-tag\" style=\"border:none;padding:9px 14px;cursor:pointer;font-weight:700\" onclick=\"saveAssignCustomers('" + a.id + "')\">Save Assignments</button>");
+ };
+ window.saveAssignCustomers = function (id) {
+  var ids = Array.prototype.slice.call(document.querySelectorAll(".agCustChk:checked")).map(function (el) { return el.value; });
+  CredNexaAuth.assignCustomersToAgent(id, ids);
+  closeAgModal();
+  renderAdminAgents();
+ };
+
+ window.openAssignLender = function (id) {
+  var a = CredNexaAuth.getManagedAgents().find(function (x) { return x.id === id; });
+  if (!a) return;
+  showAgModal("Assign Lender for " + a.name,
+   "<div style=\"display:grid;gap:10px\">" +
+   "<select id=\"agNewLender\" style=\"padding:8px;border:1px solid #cbd5e1;border-radius:8px\"><option>Crescent Lending</option><option>Northstar Finance</option><option>Horizon Finance</option></select>" +
+   "<button type=\"button\" class=\"role-tag\" style=\"border:none;padding:9px;cursor:pointer;font-weight:700\" onclick=\"CredNexaAuth.assignLenderToAgent('" + a.id + "', document.getElementById('agNewLender').value);closeAgModal();renderAdminAgents();\">Update Lender</button>" +
+   "</div>");
+ };
+
+ window.toggleAgentStatus = function (id) {
+  CredNexaAuth.toggleManagedAgentStatus(id);
+  renderAdminAgents();
+ };
+
+ window.openResetAgentPwd = function (id) {
+  var a = CredNexaAuth.getManagedAgents().find(function (x) { return x.id === id; });
+  if (!a) return;
+  showAgModal("Reset Password for " + a.name,
+   "<div style=\"display:grid;gap:10px\">" +
+   "<input id=\"rstAgPwd\" type=\"password\" placeholder=\"New Password (min 8 chars)\" style=\"padding:8px;border:1px solid #cbd5e1;border-radius:8px\" />" +
+   "<input id=\"rstAgCon\" type=\"password\" placeholder=\"Confirm Password\" style=\"padding:8px;border:1px solid #cbd5e1;border-radius:8px\" />" +
+   "<button type=\"button\" class=\"role-tag\" style=\"border:none;padding:9px;cursor:pointer;font-weight:700\" onclick=\"saveResetAgentPwd('" + a.id + "')\">Reset Password</button>" +
+   "</div>");
+ };
+ window.saveResetAgentPwd = function (id) {
+  var r = CredNexaAuth.resetManagedAgentPassword(id, document.getElementById("rstAgPwd").value, document.getElementById("rstAgCon").value);
+  if (!r.ok) { alert(r.error); return; }
+  closeAgModal();
+ };
+
+ window.openAgentReport = function (id) {
+  var rep = CredNexaAuth.getAgentDashboardData(id);
+  if (!rep || !rep.agent) return;
+  showAgModal("Collection Report: " + rep.agent.name + " (" + rep.agent.id + ")",
+   "<div style=\"display:grid;gap:8px\">" +
+   "<div><strong>Assigned Area:</strong> " + rep.agent.area + "</div>" +
+   "<div><strong>Assigned Lender:</strong> " + rep.agent.lender + "</div>" +
+   "<div><strong>Assigned Customers:</strong> " + rep.metrics.assignedCount + "</div>" +
+   "<div><strong>Due Today:</strong> " + rep.metrics.dueToday + "</div>" +
+   "<div><strong>Target:</strong> ₹" + rep.metrics.todayTarget.toLocaleString("en-IN") + "</div>" +
+   "<div><strong>Verified Collections:</strong> ₹" + rep.metrics.verifiedCollections.toLocaleString("en-IN") + "</div>" +
+   "<div><strong>Pending Today:</strong> ₹" + rep.metrics.pendingToday.toLocaleString("en-IN") + "</div>" +
+   "<div><strong>Overdue Accounts:</strong> " + rep.metrics.overdueCount + "</div>" +
+   "</div>");
+ };
+})();
+</script>
+</body>
+</html>

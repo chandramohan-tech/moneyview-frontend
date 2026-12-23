@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collection Agent Dashboard - CredNexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f4ff;
+      --surface: #ffffff;
+      --border: #e5e5f7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #5b5bd6;
+      --primary-hover: #4747c2;
+      --lavender: #ccccff;
+      --lavender-soft: #eef0ff;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef9c3;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --shadow: 0 4px 20px rgba(91, 91, 214, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Inter", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text); }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--lavender); color: var(--primary); display: grid; place-items: center; font-weight: 800; }
+    .nav-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-btn {
+      width: 100%; border: none; background: transparent; color: #334155; font-size: 13px; font-weight: 500;
+      padding: 9px 12px; border-radius: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+    }
+    .nav-btn:hover { background: var(--lavender-soft); color: var(--primary); }
+    .nav-btn.active { background: var(--lavender); color: #2e2eb8; font-weight: 700; }
+    .nav-div { height: 1px; background: var(--border); margin: 8px 6px; }
+    .sidebar-foot { padding: 12px; border-top: 1px solid var(--border); }
+    .nav-btn.logout { color: var(--red); }
+    .main-wrap { flex: 1; margin-left: 248px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 62px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .menu-toggle { display: none; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .pill-demo { background: var(--green-bg); color: #166534; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .user-pill { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 12.5px; font-weight: 600; }
+    .avatar { width: 28px; height: 28px; border-radius: 999px; background: var(--lavender); color: var(--primary); display: grid; place-items: center; font-weight: 800; }
+    .content { padding: 24px; max-width: 1380px; width: 100%; margin: 0 auto; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .page-title { font-size: 22px; font-weight: 800; }
+    .page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .kpi-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+    .kpi-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+    .kpi-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--lavender-soft); color: var(--primary); display: grid; place-items: center; flex-shrink: 0; font-weight: 700; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11.5px; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); background: #f9faff; }
+    td { padding: 12px; border-bottom: 1px solid var(--border); }
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-lav { background: var(--lavender-soft); color: var(--primary); }
+    .bar-chart { display: flex; align-items: flex-end; justify-content: space-around; height: 190px; padding-top: 16px; gap: 10px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+    .bar-pair { display: flex; align-items: flex-end; gap: 5px; height: 150px; }
+    .bar-v { width: 14px; background: var(--primary); border-radius: 5px 5px 0 0; }
+    .bar-e { width: 14px; background: var(--lavender); border-radius: 5px 5px 0 0; }
+    .donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; padding: 10px 0; }
+    .donut { width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--primary) 0deg 226deg, var(--lavender) 226deg 360deg); }
+    .donut-hole { width: 88px; height: 88px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; text-align: center; }
+    .toast { position: fixed; right: 20px; bottom: 20px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 90; }
+    .toast.show { display: block; }
+    .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 35; }
+    .mobile-overlay.open { display: block; }
+    @media (max-width: 1200px) { .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .col-7, .col-5, .col-6 { grid-column: span 12; } }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .kpi-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="javascript:void(0)">
+      <div class="brand-mark">C</div>
+      <strong style="font-size:17px">CredNexa</strong>
+    </a>
+    <div class="nav-scroll">
+      <button class="nav-btn active" data-view="overview">Overview</button>
+      <button class="nav-btn" data-view="customers">Assigned Customers</button>
+      <button class="nav-btn" data-view="today">Today's Collections</button>
+      <button class="nav-btn" data-view="upcoming">Upcoming Payments</button>
+      <button class="nav-btn" data-view="pending">Pending Payments</button>
+      <button class="nav-btn" data-view="overdue">Overdue Payments</button>
+      <div class="nav-div"></div>
+      <button class="nav-btn" data-view="record">Record Payment</button>
+      <button class="nav-btn" data-view="schedule">Collection Schedule</button>
+      <button class="nav-btn" data-view="receipts">Digital Receipts</button>
+      <button class="nav-btn" data-view="history">Collection History</button>
+      <button class="nav-btn" data-view="requests">Repayment Requests</button>
+      <div class="nav-div"></div>
+      <button class="nav-btn" data-view="followups">Customer Follow-ups</button>
+      <button class="nav-btn" data-view="disputes">Disputes &amp; Support</button>
+      <button class="nav-btn" data-view="report">Daily Collection Report</button>
+      <div class="nav-div"></div>
+      <button class="nav-btn" data-view="notifications">Notifications</button>
+      <button class="nav-btn" data-view="profile">Profile &amp; Settings</button>
+    </div>
+    <div class="sidebar-foot">
+      <button class="nav-btn logout" type="button" onclick="CredNexaAuth.apiLogout()">Log Out</button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" type="button">☰</button>
+        <span style="color:var(--muted)">Collection Agent</span>
+        <span>/</span>
+        <strong id="breadcrumbTitle">Overview</strong>
+      </div>
+      <div class="topbar-right">
+        <input id="agentSearchInput" type="search" placeholder="Search customer or loan..." style="border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:12px;background:var(--surface);color:var(--text);width:190px" />
+        <button id="themeToggleBtn" type="button" class="btn-outline" title="Toggle Dark/Light Theme" style="padding:6px 10px;border-radius:999px">☾</button>
+        <button id="agentBellBtn" type="button" class="btn-outline" title="Notifications" style="padding:6px 10px;border-radius:999px" onclick="switchView('notifications')">🔔</button>
+        <span class="pill-demo" id="agentRoleBadge">Demo account</span>
+        <div class="user-pill">
+          <div class="avatar" id="topAvatar">C</div>
+          <div>
+            <div id="topAgentName">Collection Department</div>
+            <div style="font-size:10.5px;color:var(--muted)" id="topAgentId">collection_agent</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- OVERVIEW -->
+      <section class="view-section active" id="view-overview">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Collection Agent Dashboard</h1>
+            <p class="page-sub" id="agentSubtitle">Track assigned accounts, payments and follow-ups</p>
+          </div>
+          <button class="btn-primary" type="button" onclick="switchView('record')">+ Record Payment</button>
+        </div>
+
+        <div class="kpi-grid-6">
+          <div class="card kpi-card"><div class="kpi-icon">👥</div><div><div class="kpi-label">Assigned Customers</div><div class="kpi-val" id="kpiAssigned">0</div></div></div>
+          <div class="card kpi-card"><div class="kpi-icon">📅</div><div><div class="kpi-label">Due Today</div><div class="kpi-val" id="kpiDueToday">0</div></div></div>
+          <div class="card kpi-card"><div class="kpi-icon">🎯</div><div><div class="kpi-label">Today's Target</div><div class="kpi-val" id="kpiTarget">₹0</div></div></div>
+          <div class="card kpi-card"><div class="kpi-icon">✓</div><div><div class="kpi-label">Verified Collections</div><div class="kpi-val" id="kpiVerified">₹0</div></div></div>
+          <div class="card kpi-card"><div class="kpi-icon">⏳</div><div><div class="kpi-label">Pending Today</div><div class="kpi-val" id="kpiPending">₹0</div></div></div>
+          <div class="card kpi-card"><div class="kpi-icon" style="background:var(--red-bg);color:var(--red)">!</div><div><div class="kpi-label">Overdue Accounts</div><div class="kpi-val" id="kpiOverdue">0</div></div></div>
+        </div>
+
+        <div class="grid-12">
+          <div class="card col-7">
+            <div class="card-head">
+              <h2 class="card-title">Weekly Collection Overview</h2>
+              <div style="font-size:11.5px;color:var(--muted)">Verified Collections vs Expected</div>
+            </div>
+            <div class="bar-chart" id="weeklyChart"></div>
+          </div>
+
+          <div class="card col-5">
+            <div class="card-head"><h2 class="card-title">Today's Collection Progress</h2></div>
+            <div class="donut-wrap">
+              <div class="donut" id="progressDonut">
+                <div class="donut-hole"><strong id="progressPct" style="font-size:18px">0%</strong><span style="font-size:10px;color:var(--muted)">Collected</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+                <div><strong id="progReceived" style="color:var(--green)">₹0</strong><div style="font-size:11.5px;color:var(--muted)" id="progTargetSub">Received out of ₹0</div></div>
+                <div><strong id="progRemaining">₹0</strong><div style="font-size:11.5px;color:var(--muted)">Remaining</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="card col-7">
+            <div class="card-head">
+              <h2 class="card-title">Assigned Customer Payments</h2>
+              <button class="btn-outline" type="button" onclick="switchView('customers')">View all</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Customer</th><th>Loan ID</th><th>Due Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="overviewPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card col-5">
+            <div class="card-head">
+              <h2 class="card-title">Follow-up Schedule</h2>
+              <button class="btn-outline" type="button" onclick="switchView('followups')">All follow-ups</button>
+            </div>
+            <div id="followUpList" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSIGNED CUSTOMERS -->
+      <section class="view-section" id="view-customers">
+        <div class="page-head"><div><h1 class="page-title">Assigned Customers</h1><p class="page-sub">Borrowers assigned to your collection queue.</p></div></div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Customer ID</th><th>Name</th><th>City</th><th>Mobile</th><th>Email</th><th>KYC</th></tr></thead>
+            <tbody id="assignedCustomersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TODAY / UPCOMING / PENDING / OVERDUE / HISTORY / RECEIPTS / REQUESTS / DISPUTES / REPORT / NOTIFICATIONS -->
+      <section class="view-section" id="view-today"><div class="page-head"><h1 class="page-title">Today's Collections</h1></div><div class="card table-wrap"><table><thead><tr><th>Loan ID</th><th>Customer</th><th>EMI</th><th>Status</th><th>Action</th></tr></thead><tbody id="todayBody"></tbody></table></div></section>
+      <section class="view-section" id="view-upcoming"><div class="page-head"><h1 class="page-title">Upcoming Payments</h1></div><div class="card" id="upcomingBox"></div></section>
+      <section class="view-section" id="view-pending"><div class="page-head"><h1 class="page-title">Pending Payments</h1></div><div class="card" id="pendingBox"></div></section>
+      <section class="view-section" id="view-overdue"><div class="page-head"><h1 class="page-title">Overdue Payments</h1></div><div class="card" id="overdueBox"></div></section>
+
+      <!-- RECORD PAYMENT -->
+      <section class="view-section" id="view-record">
+        <div class="page-head"><h1 class="page-title">Record Payment</h1></div>
+        <div class="card" style="max-width:560px">
+          <form id="recordPayForm" style="display:grid;gap:12px">
+            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Loan Account</label><select id="recLoanSelect" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:9px"></select></div>
+            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Payment Method</label><select id="recMethod" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:9px"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select></div>
+            <button type="submit" class="btn-primary">Verify &amp; Record Collection</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="view-section" id="view-schedule"><div class="page-head"><h1 class="page-title">Collection Schedule</h1></div><div class="card" id="scheduleBox"></div></section>
+      <section class="view-section" id="view-receipts"><div class="page-head"><h1 class="page-title">Digital Receipts</h1></div><div class="card" id="receiptsBox"></div></section>
+      <section class="view-section" id="view-history"><div class="page-head"><h1 class="page-title">Collection History</h1></div><div class="card" id="historyBox"></div></section>
+      <section class="view-section" id="view-requests"><div class="page-head"><h1 class="page-title">Repayment Requests</h1></div><div class="card" id="requestsBox"></div></section>
+      <section class="view-section" id="view-followups"><div class="page-head"><h1 class="page-title">Customer Follow-ups</h1></div><div class="card" id="followupsBox"></div></section>
+      <section class="view-section" id="view-disputes"><div class="page-head"><h1 class="page-title">Disputes &amp; Support</h1></div><div class="card"><p style="color:var(--muted)">No open collection disputes escalated to your queue.</p></div></section>
+      <section class="view-section" id="view-report"><div class="page-head"><h1 class="page-title">Daily Collection Report</h1></div><div class="card" id="reportBox"></div></section>
+      <section class="view-section" id="view-notifications"><div class="page-head"><h1 class="page-title">Notifications</h1></div><div class="card" id="notifBox"></div></section>
+
+      <!-- PROFILE & SETTINGS -->
+      <section class="view-section" id="view-profile">
+        <div class="page-head"><h1 class="page-title">Profile &amp; Settings</h1></div>
+        <div class="card" style="max-width:640px;display:grid;gap:10px;font-size:13.5px">
+          <div><strong>Agent ID:</strong> <span id="profAgId">-</span></div>
+          <div><strong>Full Name:</strong> <span id="profAgName">-</span></div>
+          <div><strong>Email:</strong> <span id="profAgEmail">-</span></div>
+          <div><strong>Assigned Area:</strong> <span id="profAgArea">-</span></div>
+          <div><strong>Assigned Lender:</strong> <span id="profAgLender">-</span></div>
+          <div><strong>Role:</strong> Collection Agent</div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  (function () {
+    var s = document.createElement("script");
+    s.src = window.location.pathname.indexOf("/collection-agent/") !== -1
+      ? "../../src/services/authService.js"
+      : "src/services/authService.js";
+    s.onload = initAgentDashboard;
+    document.body.appendChild(s);
+  })();
+
+  async function initAgentDashboard() {
+    var session = null;
+    var backendData = null;
+    if (CredNexaAuth.apiMe) {
+      var me = await CredNexaAuth.apiMe();
+      if (me && me.ok && me.user) {
+        if (me.user.role !== "collection_agent") {
+          window.location.replace(CredNexaAuth.getDashboardUrl(me.user.role));
+          return;
+        }
+        session = me.user;
+        if (CredNexaAuth.apiFetchAgentDashboard) {
+          var agRes = await CredNexaAuth.apiFetchAgentDashboard();
+          if (agRes && agRes.ok) {
+            backendData = agRes.data;
+          } else if (agRes && agRes.status === 401) {
+            CredNexaAuth.logout();
+            return;
+          }
+        }
+      } else if (me && !me.networkError && (me.status === 401 || me.status === 403)) {
+        CredNexaAuth.logout();
+        return;
+      }
+    }
+    if (!session) {
+      session = CredNexaAuth.requireAuth(["collection_agent"]);
+    }
+    if (!session) return;
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(function () { t.classList.remove("show"); }, 2600);
+    }
+
+    function fmt(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+
+    window.switchView = function (view) {
+      document.querySelectorAll(".view-section").forEach(function (el) { el.classList.remove("active"); });
+      var target = document.getElementById("view-" + view);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-btn[data-view]").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-view") === view);
+      });
+      var activeBtn = document.querySelector('.nav-btn[data-view="' + view + '"]');
+      document.getElementById("breadcrumbTitle").textContent = activeBtn ? activeBtn.textContent : "Overview";
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("mobileOverlay").classList.remove("open");
+    };
+
+    document.querySelectorAll(".nav-btn[data-view]").forEach(function (btn) {
+      btn.addEventListener("click", function () { switchView(btn.getAttribute("data-view")); });
+    });
+    document.getElementById("menuToggle").addEventListener("click", function () {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("mobileOverlay").classList.toggle("open");
+    });
+    document.getElementById("mobileOverlay").addEventListener("click", function () {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("mobileOverlay").classList.remove("open");
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", function () {
+      var dark = document.body.getAttribute("data-theme") === "dark";
+      if (dark) {
+        document.body.removeAttribute("data-theme");
+        document.body.style.background = "";
+        document.body.style.color = "";
+      } else {
+        document.body.setAttribute("data-theme", "dark");
+        document.body.style.background = "#0f172a";
+        document.body.style.color = "#f8fafc";
+      }
+      showToast(dark ? "Light theme enabled" : "Dark theme enabled");
+    });
+
+    document.getElementById("agentSearchInput").addEventListener("input", function () {
+      renderAgentPortal();
+    });
+
+    function renderAgentPortal() {
+      var data = CredNexaAuth.getAgentDashboardData(session.email || session.id, { allAuthorized: true });
+      var ag = {
+        id: session.id ? ("AGENT-" + session.id) : ((data.agent && data.agent.id) || "DEPT-COL-01"),
+        name: session.name || "Collection Department",
+        email: session.email || (data.agent && data.agent.email) || "collection@crednexa.com",
+        area: (data.agent && data.agent.area) || "All Authorized Zones",
+        lender: (data.agent && data.agent.lender) || "All Lenders"
+      };
+      var q = (document.getElementById("agentSearchInput").value || "").trim().toLowerCase();
+
+      document.getElementById("topAvatar").textContent = (ag.name || "A").charAt(0).toUpperCase();
+      document.getElementById("topAgentName").textContent = ag.name;
+      document.getElementById("topAgentId").textContent = ag.id;
+      document.getElementById("agentSubtitle").textContent = "Track assigned accounts, payments and follow-ups · " + ag.name + " (" + ag.area + ")";
+      document.getElementById("profAgId").textContent = ag.id;
+      document.getElementById("profAgName").textContent = ag.name;
+      document.getElementById("profAgEmail").textContent = ag.email;
+      document.getElementById("profAgArea").textContent = ag.area;
+      document.getElementById("profAgLender").textContent = ag.lender;
+
+      var m = data.metrics;
+      document.getElementById("kpiAssigned").textContent = String(m.assignedCount);
+      document.getElementById("kpiDueToday").textContent = String(m.dueToday);
+      document.getElementById("kpiTarget").textContent = fmt(m.todayTarget);
+      document.getElementById("kpiVerified").textContent = fmt(m.verifiedCollections);
+      document.getElementById("kpiPending").textContent = fmt(m.pendingToday);
+      document.getElementById("kpiOverdue").textContent = String(m.overdueCount);
+
+      var pct = m.todayTarget > 0 ? Math.round((m.verifiedCollections / m.todayTarget) * 100) : 0;
+      document.getElementById("progressPct").textContent = pct + "%";
+      document.getElementById("progressDonut").style.background = "conic-gradient(var(--primary) 0deg " + Math.round(pct * 3.6) + "deg, var(--lavender) " + Math.round(pct * 3.6) + "deg 360deg)";
+      document.getElementById("progReceived").textContent = fmt(m.verifiedCollections);
+      document.getElementById("progTargetSub").textContent = "Received out of " + fmt(m.todayTarget);
+      document.getElementById("progRemaining").textContent = fmt(m.pendingToday);
+
+      var days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      document.getElementById("weeklyChart").innerHTML = days.map(function (d, i) {
+        var vh = 60 + ((i * 17) % 70);
+        var eh = 95 + ((i * 13) % 45);
+        return '<div class="bar-col"><div class="bar-pair"><div class="bar-v" style="height:' + vh + 'px"></div><div class="bar-e" style="height:' + eh + 'px"></div></div><span style="font-size:11px;color:var(--muted)">' + d + '</span></div>';
+      }).join("");
+
+      var loans = data.assignedLoans.filter(function (l) {
+        return !q || String(l.customer || "").toLowerCase().includes(q) || String(l.id || "").toLowerCase().includes(q);
+      });
+      var custsList = (data.assignedCustomers || []).slice();
+      if (backendData && Array.isArray(backendData.borrowers)) {
+        backendData.borrowers.forEach(function (b) {
+          if (!custsList.some(function (c) { return String(c.email || "").toLowerCase() === String(b.email || "").toLowerCase(); })) {
+            custsList.push({ id: "USR-" + b.id, name: b.name, city: "-", mobile: "-", email: b.email, kyc: b.status === "active" ? "Verified" : "Pending" });
+          }
+        });
+      }
+      var filteredCusts = custsList.filter(function (c) {
+        return !q || String(c.name || "").toLowerCase().includes(q) || String(c.email || "").toLowerCase().includes(q);
+      });
+      document.getElementById("overviewPaymentsBody").innerHTML = loans.length
+        ? loans.map(function (l) {
+            var st = l.collectedToday ? "Paid" : l.status;
+            var cls = st === "Paid" ? "badge-green" : st === "Overdue" ? "badge-red" : "badge-lav";
+            return '<tr><td><strong>' + l.customer + '</strong></td><td>' + l.id + '</td><td>' + fmt(l.emi) + '</td><td>' + l.due + '</td><td><span class="badge ' + cls + '">' + st + '</span></td><td><button class="btn-outline" onclick="switchView(\'record\')">View</button></td></tr>';
+          }).join("")
+        : '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:18px">No assigned loans yet.</td></tr>';
+
+      document.getElementById("assignedCustomersBody").innerHTML = filteredCusts.length
+        ? filteredCusts.map(function (c) {
+            return '<tr><td><strong>' + c.id + '</strong></td><td>' + c.name + '</td><td>' + c.city + '</td><td>' + c.mobile + '</td><td>' + c.email + '</td><td><span class="badge badge-green">' + c.kyc + '</span></td></tr>';
+          }).join("")
+        : '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:18px">No customers found.</td></tr>';
+
+      document.getElementById("followUpList").innerHTML = loans.length
+        ? loans.slice(0, 3).map(function (l) {
+            return '<div style="padding:10px;border:1px solid var(--border);border-radius:10px;display:flex;justify-content:space-between;align-items:center"><div><strong style="font-size:13px">Follow up with ' + l.customer + '</strong><div style="font-size:11.5px;color:var(--muted)">' + l.id + ' · Due ' + l.due + '</div></div><span class="badge badge-amber">' + (l.status === "Overdue" ? "Priority" : "Scheduled") + '</span></div>';
+          }).join("")
+        : '<div style="color:var(--muted)">No follow-ups scheduled.</div>';
+
+      document.getElementById("todayBody").innerHTML = loans.map(function (l) {
+        return '<tr><td><strong>' + l.id + '</strong></td><td>' + l.customer + '</td><td>' + fmt(l.emi) + '</td><td><span class="badge ' + (l.collectedToday ? 'badge-green' : 'badge-amber') + '">' + (l.collectedToday ? 'Paid' : 'Pending') + '</span></td><td>' + (l.collectedToday ? 'Settled' : '<button class="btn-primary" style="padding:5px 10px;font-size:11.5px" onclick="markAgentPaid(\'' + l.id + '\')">Collect</button>') + '</td></tr>';
+      }).join("");
+
+      document.getElementById("recLoanSelect").innerHTML = loans.map(function (l) {
+        return '<option value="' + l.id + '">' + l.id + ' · ' + l.customer + ' (' + fmt(l.emi) + ')</option>';
+      }).join("");
+
+      document.getElementById("reportBox").innerHTML =
+        '<p><strong>Agent:</strong> ' + ag.name + ' (' + ag.id + ')</p>' +
+        '<p style="margin-top:6px"><strong>Area:</strong> ' + ag.area + ' · <strong>Lender:</strong> ' + ag.lender + '</p>' +
+        '<p style="margin-top:6px"><strong>Today\'s Target:</strong> ' + fmt(m.todayTarget) + ' · <strong>Collected:</strong> ' + fmt(m.verifiedCollections) + '</p>';
+      document.getElementById("upcomingBox").innerHTML = '<p>Total scheduled upcoming accounts: <strong>' + loans.length + '</strong></p>';
+      var pendingLoans = loans.filter(function (l) { return !l.collectedToday && l.status !== "Closed"; });
+      document.getElementById("pendingBox").innerHTML = pendingLoans.length
+        ? pendingLoans.map(function (l) {
+            return '<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span><strong>' + l.customer + '</strong> (' + l.id + ')</span><span>' + fmt(l.emi) + ' · Due ' + l.due + '</span></div>';
+          }).join("")
+        : '<p>Pending today amount: <strong>₹0</strong></p>';
+      var overdueList = data.overdueLoans || loans.filter(function (l) { return l.status === "Overdue"; });
+      document.getElementById("overdueBox").innerHTML = overdueList.length
+        ? overdueList.map(function (l) {
+            return '<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span><strong>' + l.customer + '</strong> (' + l.id + ')</span><span class="badge badge-red">' + fmt(l.emi) + ' · Overdue</span></div>';
+          }).join("")
+        : '<p>No overdue accounts in queue.</p>';
+      document.getElementById("scheduleBox").innerHTML = loans.length
+        ? loans.map(function (l) {
+            return '<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span><strong>' + l.id + '</strong> · ' + l.customer + '</span><span>Next Due: <strong>' + l.due + '</strong> (' + fmt(l.emi) + ')</span></div>';
+          }).join("")
+        : '<p>No scheduled repayments.</p>';
+      document.getElementById("receiptsBox").innerHTML = '<p>Verified collections today: <strong>' + fmt(m.verifiedCollections) + '</strong></p>';
+      document.getElementById("historyBox").innerHTML = '<p>Showing collection records for <strong>' + ag.name + '</strong>.</p>';
+      var reqs = data.repaymentRequests || [];
+      document.getElementById("requestsBox").innerHTML = reqs.length
+        ? reqs.map(function (r) {
+            return '<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span><strong>' + r.id + '</strong> · ' + r.customer + ' (' + r.loanId + ')</span><span class="badge badge-lav">' + r.requestType + ' · ' + r.status + '</span></div>';
+          }).join("")
+        : '<p>No repayment change requests.</p>';
+      document.getElementById("followupsBox").innerHTML = document.getElementById("followUpList").innerHTML;
+      document.getElementById("notifBox").innerHTML = '<p>Signed in as <strong>' + ag.email + '</strong> (' + ag.area + ').</p>';
+    }
+
+    window.markAgentPaid = function (loanId) {
+      CredNexaAuth.markLoanCollectionPaid(loanId);
+      renderAgentPortal();
+      showToast("Collection recorded for " + loanId);
+    };
+
+    document.getElementById("recordPayForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var lid = document.getElementById("recLoanSelect").value;
+      if (!lid) return;
+      CredNexaAuth.markLoanCollectionPaid(lid);
+      renderAgentPortal();
+      showToast("Payment recorded for " + lid);
+      switchView("overview");
+    });
+
+    renderAgentPortal();
+  }
+</script>
+</body>
+</html>

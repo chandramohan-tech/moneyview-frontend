@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register - CredNexa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<div class="auth-wrap">
+ <div class="gloss-card">
+  <div class="card-inner">
+   <a href="index.html" class="card-brand">
+    <svg viewBox="0 0 256 256" fill="currentColor"><path d="M 128.005 191.173 C 128.448 156.208 156.93 128 192 128 L 192 64 L 128 64 C 128 99.346 99.346 128 64 128 L 64 192 L 128 192 Z M 192 256 L 64 256 C 28.654 256 0 227.346 0 192 L 0 64 L 64 64 L 64 0 L 192 0 C 227.346 0 256 28.654 256 64 L 256 192 L 192 192 Z"/></svg>
+    <span class="sep"></span>
+    <span>CredNexa</span>
+   </a>
+
+   <h1 class="title">Create your borrower account</h1>
+   <div class="accent-bar"></div>
+   <p class="subtitle">Get started with your loan journey.</p>
+
+   <div id="msg" class="status-msg"></div>
+
+   <form id="regForm">
+    <div class="field">
+     <label for="fullName">Full name</label>
+     <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <input id="fullName" type="text" placeholder="Enter your full name" required>
+     </div>
+    </div>
+
+    <div class="field">
+     <label for="email">Email address</label>
+     <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <input id="email" type="email" placeholder="Enter your email address" required>
+     </div>
+    </div>
+
+    <div class="field">
+     <label for="mobile">Mobile number</label>
+     <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <select class="code-select" id="countryCode" aria-label="Country code">
+       <option value="+91">+91</option>
+       <option value="+1">+1</option>
+       <option value="+44">+44</option>
+      </select>
+      <span class="v-sep"></span>
+      <input id="mobile" type="tel" placeholder="Enter your mobile number" required>
+     </div>
+    </div>
+
+    <div class="field">
+     <label for="regPass">Password</label>
+     <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input id="regPass" type="password" placeholder="Enter a password" minlength="12" required>
+      <button type="button" class="eye-btn" aria-label="Toggle password" onclick="togglePass('regPass', this)">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+     </div>
+     <div class="hint">Use at least 12 characters</div>
+    </div>
+
+    <div class="field">
+     <label for="confirmPass">Confirm password</label>
+     <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input id="confirmPass" type="password" placeholder="Confirm your password" required>
+      <button type="button" class="eye-btn" aria-label="Toggle password" onclick="togglePass('confirmPass', this)">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+     </div>
+    </div>
+
+    <div style="margin:8px 0 20px">
+     <label class="check-label">
+      <input type="checkbox" id="agree" required>
+      <span>I agree to the <a href="#terms" class="link-accent">Terms of Use</a> and have read the <a href="#privacy" class="link-accent">Privacy Policy</a>.</span>
+     </label>
+    </div>
+
+    <button type="submit" class="btn-gloss">Create Account &amp; Verify OTP</button>
+   </form>
+
+   <p class="alt-text">Already have an account? <a href="login.html" class="link-accent">Log in</a></p>
+   <a href="index.html" class="back-home">&lsaquo; Back to Home</a>
+
+   <div class="info-pill">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span>Staff and lender accounts are created through authorized invitations.</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="auth-footer">
+  <a href="#privacy">Privacy Policy</a><span>|</span>
+  <a href="#terms">Terms of Use</a><span>|</span>
+  <a href="index.html#faq">Help &amp; Support</a>
+ </div>
+</div>
+
+<script src="src/services/authService.js"></script>
+<script>
+function togglePass(id, btn){
+ var inp=document.getElementById(id);
+ inp.type=inp.type==="password"?"text":"password";
+ btn.style.color=inp.type==="text"?"var(--lav-accent)":"";
+}
+document.getElementById("regForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var msg=document.getElementById("msg");
+ var res=CredNexaAuth.stageBorrowerRegistration({
+  name: document.getElementById("fullName").value,
+  email: document.getElementById("email").value,
+  mobile: document.getElementById("countryCode").value + document.getElementById("mobile").value.trim(),
+  password: document.getElementById("regPass").value,
+  confirmPassword: document.getElementById("confirmPass").value
+ });
+ if(!res.ok){
+  msg.className="status-msg err";
+  msg.textContent=res.error;
+  return;
+ }
+ window.location.href=res.redirectTo;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify OTP - CredNexa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<div class="auth-wrap">
+ <a href="index.html" class="top-brand">
+  <svg viewBox="0 0 256 256" fill="currentColor"><path d="M 128.005 191.173 C 128.448 156.208 156.93 128 192 128 L 192 64 L 128 64 C 128 99.346 99.346 128 64 128 L 64 192 L 128 192 Z M 192 256 L 64 256 C 28.654 256 0 227.346 0 192 L 0 64 L 64 64 L 64 0 L 192 0 C 227.346 0 256 28.654 256 64 L 256 192 L 192 192 Z"/></svg>
+  <span>CredNexa</span>
+ </a>
+
+ <div class="gloss-card">
+  <div class="card-inner center">
+   <div class="badge-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9a2 2 0 1 1 4 0v2"/></svg>
+   </div>
+
+   <h1 class="title">Verify your identity</h1>
+   <div class="accent-bar"></div>
+   <p class="subtitle">Enter the 6-digit verification code sent to your registered email or mobile number.</p>
+
+   <div class="contact-pill">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+    <span id="maskedTarget">k***@example.com</span>
+    <span style="color:var(--lav-border)">|</span>
+    <a href="login.html" id="editLink" class="link-accent">Edit</a>
+   </div>
+
+   <div id="msg" class="status-msg" style="text-align:left"></div>
+
+   <form id="otpForm">
+    <div class="otp-label">Verification Code</div>
+    <div class="otp-boxes" id="otpBoxes">
+     <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" autofocus>
+     <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+     <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+     <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+     <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+     <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+    </div>
+
+    <div class="resend-row">
+     <span id="timerText">Resend code in <strong id="secs">00:28</strong></span>
+     <button type="button" id="resendBtn" class="resend-btn" style="display:none" onclick="restartTimer()">Resend code</button>
+    </div>
+
+    <button type="submit" class="btn-gloss">Verify code</button>
+   </form>
+
+   <form id="resetForm" style="display:none;text-align:left">
+    <div class="field">
+     <label for="newPass">New password</label>
+     <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input id="newPass" type="password" placeholder="Enter new password" minlength="12" required>
+     </div>
+     <div class="hint">Use at least 12 characters</div>
+    </div>
+    <div class="field">
+     <label for="confirmNewPass">Confirm new password</label>
+     <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input id="confirmNewPass" type="password" placeholder="Confirm new password" required>
+     </div>
+    </div>
+    <button type="submit" class="btn-gloss">Reset password</button>
+   </form>
+
+   <a href="login.html" class="back-home" style="margin-bottom:0">Back to login</a>
+  </div>
+ </div>
+</div>
+
+<script src="src/services/authService.js"></script>
+<script>
+/* Mask stored contact */
+function maskContact(val){
+ if(!val) return "k***@example.com";
+ if(val.indexOf("@")>-1){
+  var parts=val.split("@");
+  return parts[0].charAt(0)+"***@"+parts[1];
+ }
+ return val.slice(0,2)+"******"+val.slice(-2);
+}
+var stored=sessionStorage.getItem("crednexa_contact");
+document.getElementById("maskedTarget").textContent=maskContact(stored);
+var params=new URLSearchParams(window.location.search);
+if(params.get("mode")==="register"){document.getElementById("editLink").href="register.html";}
+if(params.get("mode")==="reset"){document.getElementById("editLink").href="forgot-password.html";}
+
+/* 6-Box Animated OTP Input */
+var boxes=Array.prototype.slice.call(document.querySelectorAll(".otp-box"));
+boxes.forEach(function(box, idx){
+ box.addEventListener("input",function(e){
+  var v=box.value.replace(/\D/g,"");
+  box.value=v.slice(-1);
+  if(box.value){
+   box.classList.add("filled");
+   if(idx<boxes.length-1){boxes[idx+1].focus();}
+  }else{
+   box.classList.remove("filled");
+  }
+ });
+ box.addEventListener("keydown",function(e){
+  if(e.key==="Backspace" && !box.value && idx>0){
+   boxes[idx-1].value="";
+   boxes[idx-1].classList.remove("filled");
+   boxes[idx-1].focus();
+  }
+  if(e.key==="ArrowLeft" && idx>0){boxes[idx-1].focus();}
+  if(e.key==="ArrowRight" && idx<boxes.length-1){boxes[idx+1].focus();}
+ });
+ box.addEventListener("paste",function(e){
+  e.preventDefault();
+  var text=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);
+  text.split("").forEach(function(ch,i){
+   if(boxes[i]){
+    boxes[i].value=ch;
+    boxes[i].classList.add("filled");
+   }
+  });
+  var next=Math.min(text.length, boxes.length-1);
+  boxes[next].focus();
+ });
+});
+
+/* Countdown Timer */
+var t=28, interval;
+function startTimer(){
+ clearInterval(interval);
+ t=28;
+ document.getElementById("timerText").style.display="inline";
+ document.getElementById("resendBtn").style.display="none";
+ document.getElementById("secs").textContent="00:"+String(t).padStart(2,"0");
+ interval=setInterval(function(){
+  t--;
+  if(t<=0){
+   clearInterval(interval);
+   document.getElementById("timerText").style.display="none";
+   document.getElementById("resendBtn").style.display="inline";
+  }else{
+   document.getElementById("secs").textContent="00:"+String(t).padStart(2,"0");
+  }
+ },1000);
+}
+function restartTimer(){
+ var msg=document.getElementById("msg");
+ msg.className="status-msg ok";
+ msg.textContent="A new verification code has been sent.";
+ startTimer();
+}
+startTimer();
+
+document.getElementById("otpForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var code=boxes.map(function(b){return b.value;}).join("");
+ var msg=document.getElementById("msg");
+ var mode=params.get("mode") || "login";
+ var res=CredNexaAuth.verifyOtp(code, mode);
+ if(!res.ok){
+  msg.className="status-msg err";
+  msg.textContent=res.error;
+  return;
+ }
+ if(res.allowPasswordReset){
+  msg.className="status-msg ok";
+  msg.textContent="Code verified! Set your new password below.";
+  document.getElementById("otpForm").style.display="none";
+  document.getElementById("resetForm").style.display="block";
+  return;
+ }
+ msg.className="status-msg ok";
+ msg.textContent="Identity verified! Redirecting to your dashboard...";
+ setTimeout(function(){window.location.href=res.redirectTo;},700);
+});
+document.getElementById("resetForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var msg=document.getElementById("msg");
+ var res=CredNexaAuth.completePasswordReset(
+  document.getElementById("newPass").value,
+  document.getElementById("confirmNewPass").value
+ );
+ if(!res.ok){
+  msg.className="status-msg err";
+  msg.textContent=res.error;
+  return;
+ }
+ msg.className="status-msg ok";
+ msg.textContent="Password reset successful! Redirecting to login...";
+ setTimeout(function(){window.location.href=res.redirectTo;},800);
+});
+</script>
+</body>
+</html>
